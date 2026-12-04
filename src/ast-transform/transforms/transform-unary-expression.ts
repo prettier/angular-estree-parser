@@ -46,9 +46,25 @@ export const visitVoidExpression =
 export const visitUnary = (
   node: Unary,
   transformer: NodeTransformer,
-): babel.UnaryExpression => ({
-  type: 'UnaryExpression',
-  prefix: true,
-  argument: transformer.transformChild<babel.Expression>(node.expr),
-  operator: node.operator,
-});
+): babel.UnaryExpression | babel.UpdateExpression => {
+  const { operator } = node;
+
+  // `++` and `--` are supported since Angular 22.3
+  if (operator === '++' || operator === '--') {
+    return {
+      type: 'UpdateExpression',
+      prefix: node.isPrefix,
+      operator,
+      argument: transformer.transformChild<babel.UpdateExpression['argument']>(
+        node.expr,
+      ),
+    };
+  }
+
+  return {
+    type: 'UnaryExpression',
+    prefix: true,
+    operator,
+    argument: transformer.transformChild<babel.Expression>(node.expr),
+  };
+};
