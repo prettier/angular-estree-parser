@@ -47,16 +47,17 @@ export const visitUnary = (
   node: Unary,
   transformer: NodeTransformer,
 ): babel.UnaryExpression | babel.UpdateExpression => {
-  const { operator } = node;
+  const { operator, expr: expression } = node;
 
   if (operator === '++' || operator === '--') {
     return {
       type: 'UpdateExpression',
       prefix: node.isPrefix,
       operator,
-      argument: transformer.transformChild<babel.UpdateExpression['argument']>(
-        node.expr,
-      ),
+      argument:
+        transformer.transformChild<babel.UpdateExpression['argument']>(
+          expression,
+        ),
     };
   }
 
@@ -64,6 +65,6 @@ export const visitUnary = (
     type: 'UnaryExpression',
     prefix: true,
     operator,
-    argument: transformer.transformChild<babel.Expression>(node.expr),
+    argument: transformer.transformChild<babel.Expression>(expression),
   };
 };
