@@ -46,9 +46,25 @@ export const visitVoidExpression =
 export const visitUnary = (
   node: Unary,
   transformer: NodeTransformer,
-): babel.UnaryExpression => ({
-  type: 'UnaryExpression',
-  prefix: true,
-  argument: transformer.transformChild<babel.Expression>(node.expr),
-  operator: node.operator,
-});
+): babel.UnaryExpression | babel.UpdateExpression => {
+  const { operator, expr: expression } = node;
+
+  if (operator === '++' || operator === '--') {
+    return {
+      type: 'UpdateExpression',
+      prefix: node.isPrefix,
+      operator,
+      argument:
+        transformer.transformChild<babel.UpdateExpression['argument']>(
+          expression,
+        ),
+    };
+  }
+
+  return {
+    type: 'UnaryExpression',
+    prefix: true,
+    operator,
+    argument: transformer.transformChild<babel.Expression>(expression),
+  };
+};

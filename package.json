@@ -27,7 +27,7 @@
     "release": "release-it"
   },
   "devDependencies": {
-    "@angular/compiler": "22.2.0",
+    "@angular/compiler": "22.3.2",
     "@babel/code-frame": "8.0.6",
     "@babel/parser": "8.0.7",
     "@babel/types": "8.0.6",
