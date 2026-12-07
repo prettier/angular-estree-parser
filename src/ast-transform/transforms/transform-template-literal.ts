@@ -12,8 +12,12 @@ export const visitTaggedTemplateLiteral = (
   transformer: NodeTransformer,
 ): babel.TaggedTemplateExpression => ({
   type: 'TaggedTemplateExpression',
-  tag: transformer.transformChild<babel.Expression>(node.tag),
-  quasi: transformer.transformChild<babel.TemplateLiteral>(node.template),
+  tag: transformer.transformChild<babel.TaggedTemplateExpression['tag']>(
+    node.tag,
+  ),
+  quasi: transformer.transformChild<babel.TaggedTemplateExpression['quasi']>(
+    node.template,
+  ),
 });
 
 export const visitTemplateLiteral = (
@@ -21,7 +25,9 @@ export const visitTemplateLiteral = (
   transformer: NodeTransformer,
 ): babel.TemplateLiteral => ({
   type: 'TemplateLiteral',
-  quasis: transformer.transformChildren<babel.TemplateElement>(node.elements),
+  quasis: transformer.transformChildren<
+    babel.TemplateLiteral['quasis'][number]
+  >(node.elements),
   expressions: transformer.transformChildren<babel.Expression>(
     node.expressions,
   ),

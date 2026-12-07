@@ -33,12 +33,13 @@ export function massageAst(ast: any, parser: 'babel' | 'angular'): any {
     return ast.map((node) => massageAst(node, parser));
   }
 
-  // We don't provide these
   if (parser === 'babel') {
+    // We don't provide this
     if (typeof ast.extra?.parenStart === 'number') {
       delete ast.extra.parenStart;
     }
 
+    // We don't provide this
     if (
       (ast.type === 'ArrayExpression' || ast.type === 'ObjectExpression') &&
       typeof ast.extra?.trailingComma === 'number'
@@ -46,11 +47,16 @@ export function massageAst(ast: any, parser: 'babel' | 'angular'): any {
       delete ast.extra.trailingComma;
     }
 
-    if (
-      ast.type === 'ArrowFunctionExpression' &&
-      !Object.hasOwn(ast, 'expression')
-    ) {
-      ast.expression = ast.body.type !== 'BlockStatement';
+    if (ast.type === 'ArrowFunctionExpression') {
+      // Bug?
+      if (!Object.hasOwn(ast, 'expression')) {
+        ast.expression = ast.body.type !== 'BlockStatement';
+      }
+
+      // Bug?
+      if (ast.id === null) {
+        delete ast.id;
+      }
     }
 
     delete ast.loc;
