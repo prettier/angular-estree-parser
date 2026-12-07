@@ -17,5 +17,4 @@ export const visitArrowFunction: AstVisitor['visitArrowFunction'] = (
   body: transformer.transformChild<babel.Expression>(node.body),
   generator: false,
   async: false,
-  expression: true,
 });

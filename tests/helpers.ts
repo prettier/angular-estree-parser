@@ -48,12 +48,7 @@ export function massageAst(ast: any, parser: 'babel' | 'angular'): any {
     }
 
     if (ast.type === 'ArrowFunctionExpression') {
-      // Bug?
-      if (!Object.hasOwn(ast, 'expression')) {
-        ast.expression = ast.body.type !== 'BlockStatement';
-      }
-
-      // Bug?
+      // Bug? https://github.com/babel/babel/issues/18861
       if (ast.id === null) {
         delete ast.id;
       }
