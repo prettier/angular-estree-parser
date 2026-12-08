@@ -57,19 +57,16 @@ export function massageAst(ast: any, parser: 'babel' | 'angular'): any {
       delete ast.method;
     }
 
+    if (Array.isArray(ast.errors) && ast.errors.length === 0) {
+      delete ast.errors;
+    }
+
     delete ast.loc;
   }
 
-  const massaged = Object.keys(ast).reduce((reduced: any, key) => {
-    reduced[key] = massageAst(ast[key], parser);
-    return reduced;
-  }, {});
-
-  if (Array.isArray(massaged.errors) && massaged.errors.length === 0) {
-    delete massaged.errors;
-  }
-
-  return massaged;
+  return Object.fromEntries(
+    Object.entries(ast).map(([key, value]) => [key, massageAst(value, parser)]),
+  );
 }
 
 export function snapshotAst(ast: any, source: string) {
