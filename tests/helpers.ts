@@ -47,11 +47,14 @@ export function massageAst(ast: any, parser: 'babel' | 'angular'): any {
       delete ast.extra.trailingComma;
     }
 
-    if (ast.type === 'ArrowFunctionExpression') {
-      // Bug? https://github.com/babel/babel/issues/18861
-      if (ast.id === null) {
-        delete ast.id;
-      }
+    //  https://github.com/babel/babel/issues/18861
+    if (ast.type === 'ArrowFunctionExpression' && ast.id === null) {
+      delete ast.id;
+    }
+
+    // https://github.com/babel/babel/issues/18862
+    if (ast.type === 'ObjectProperty' && ast.method === false) {
+      delete ast.method;
     }
 
     delete ast.loc;
