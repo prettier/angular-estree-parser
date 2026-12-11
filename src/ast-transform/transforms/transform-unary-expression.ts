@@ -43,14 +43,12 @@ export const visitTypeofExpression =
   transformUnaryExpression<VisitorTypeofExpression>('typeof');
 export const visitVoidExpression =
   transformUnaryExpression<VisitorVoidExpression>('void');
-export const visitUnary = (
-  node: Unary,
-  transformer: NodeTransformer,
-): babel.UnaryExpression | babel.UpdateExpression => ({
-  type: Unary.isUpdateOperation(node.operator)
-    ? 'UpdateExpression'
-    : 'UnaryExpression',
-  prefix: node.isPrefix,
-  operator: node.operator,
-  argument: transformer.transformChild<babel.Expression>(node.expr),
-});
+export const visitUnary = (node: Unary, transformer: NodeTransformer) =>
+  ({
+    type: Unary.isUpdateOperation(node.operator)
+      ? 'UpdateExpression'
+      : 'UnaryExpression',
+    prefix: node.isPrefix,
+    operator: node.operator,
+    argument: transformer.transformChild<babel.Expression>(node.expr),
+  }) as babel.UnaryExpression | babel.UpdateExpression;
