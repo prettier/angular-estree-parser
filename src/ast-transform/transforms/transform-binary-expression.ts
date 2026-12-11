@@ -14,17 +14,13 @@ const getType = (operator: Binary['operation']) =>
       ? 'LogicalExpression'
       : 'BinaryExpression';
 
-export const visitBinary = (
-  node: Binary,
-  transformer: NodeTransformer,
-):
-  | babel.LogicalExpression
-  | babel.AssignmentExpression
-  | babel.BinaryExpression =>
-  // @ts-expect-error -- Safe
+export const visitBinary = (node: Binary, transformer: NodeTransformer) =>
   ({
     type: getType(node.operation),
     operator: node.operation,
     left: transformer.transformChild(node.left),
     right: transformer.transformChild(node.right),
-  });
+  }) as
+    | babel.LogicalExpression
+    | babel.AssignmentExpression
+    | babel.BinaryExpression;

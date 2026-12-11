@@ -27,7 +27,7 @@ export const visitLiteralPrimitive = (
     /* c8 ignore next 4 */
     default:
       throw new Error(
-        `Unexpected 'LiteralPrimitive' value type ${typeof value}`,
+        `Unexpected 'LiteralPrimitive' value type '${typeof value}'.`,
       );
   }
 };
