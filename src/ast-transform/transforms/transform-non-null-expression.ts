@@ -8,5 +8,7 @@ export const visitNonNullAssert = (
   transformer: NodeTransformer,
 ): babel.TSNonNullExpression => ({
   type: 'TSNonNullExpression',
-  expression: transformer.transformChild<babel.Expression>(node.expression),
+  expression: transformer.transformChild<
+    babel.TSNonNullExpression['expression']
+  >(node.expression),
 });

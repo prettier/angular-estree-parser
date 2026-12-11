@@ -33,12 +33,13 @@ export function massageAst(ast: any, parser: 'babel' | 'angular'): any {
     return ast.map((node) => massageAst(node, parser));
   }
 
-  // We don't provide these
   if (parser === 'babel') {
+    // We don't provide this
     if (typeof ast.extra?.parenStart === 'number') {
       delete ast.extra.parenStart;
     }
 
+    // We don't provide this
     if (
       (ast.type === 'ArrayExpression' || ast.type === 'ObjectExpression') &&
       typeof ast.extra?.trailingComma === 'number'
@@ -46,26 +47,26 @@ export function massageAst(ast: any, parser: 'babel' | 'angular'): any {
       delete ast.extra.trailingComma;
     }
 
-    if (
-      ast.type === 'ArrowFunctionExpression' &&
-      !Object.hasOwn(ast, 'expression')
-    ) {
-      ast.expression = ast.body.type !== 'BlockStatement';
+    //  https://github.com/babel/babel/issues/18861
+    if (ast.type === 'ArrowFunctionExpression' && ast.id === null) {
+      delete ast.id;
+    }
+
+    // https://github.com/babel/babel/issues/18862
+    if (ast.type === 'ObjectProperty' && ast.method === false) {
+      delete ast.method;
+    }
+
+    if (Array.isArray(ast.errors) && ast.errors.length === 0) {
+      delete ast.errors;
     }
 
     delete ast.loc;
   }
 
-  const massaged = Object.keys(ast).reduce((reduced: any, key) => {
-    reduced[key] = massageAst(ast[key], parser);
-    return reduced;
-  }, {});
-
-  if (Array.isArray(massaged.errors) && massaged.errors.length === 0) {
-    delete massaged.errors;
-  }
-
-  return massaged;
+  return Object.fromEntries(
+    Object.entries(ast).map(([key, value]) => [key, massageAst(value, parser)]),
+  );
 }
 
 export function snapshotAst(ast: any, source: string) {

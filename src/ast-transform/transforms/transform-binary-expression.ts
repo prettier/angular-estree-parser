@@ -7,32 +7,20 @@ const isLogicalOperator = (
   operator: Binary['operation'],
 ): operator is babel.LogicalExpression['operator'] =>
   operator === '&&' || operator === '||' || operator === '??';
+const getType = (operator: Binary['operation']) =>
+  Binary.isAssignmentOperation(operator)
+    ? 'AssignmentExpression'
+    : isLogicalOperator(operator)
+      ? 'LogicalExpression'
+      : 'BinaryExpression';
 
-export const visitBinary = (
-  node: Binary,
-  transformer: NodeTransformer,
-):
-  | babel.LogicalExpression
-  | babel.AssignmentExpression
-  | babel.BinaryExpression => {
-  const { operation: operator } = node;
-  const [left, right] = transformer.transformChildren<babel.Expression>([
-    node.left,
-    node.right,
-  ]);
-
-  if (isLogicalOperator(operator)) {
-    return { type: 'LogicalExpression', operator, left, right };
-  }
-
-  if (Binary.isAssignmentOperation(operator)) {
-    return {
-      type: 'AssignmentExpression',
-      left: left as babel.AssignmentExpression['left'],
-      right,
-      operator: operator,
-    };
-  }
-
-  return { left, right, type: 'BinaryExpression', operator: operator };
-};
+export const visitBinary = (node: Binary, transformer: NodeTransformer) =>
+  ({
+    type: getType(node.operation),
+    operator: node.operation,
+    left: transformer.transformChild(node.left),
+    right: transformer.transformChild(node.right),
+  }) as
+    | babel.LogicalExpression
+    | babel.AssignmentExpression
+    | babel.BinaryExpression;

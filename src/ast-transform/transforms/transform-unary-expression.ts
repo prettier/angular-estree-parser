@@ -65,6 +65,7 @@ export const visitUnary = (
     type: 'UnaryExpression',
     prefix: true,
     operator,
-    argument: transformer.transformChild<babel.Expression>(expression),
+    argument:
+      transformer.transformChild<babel.UnaryExpression['argument']>(expression),
   };
 };

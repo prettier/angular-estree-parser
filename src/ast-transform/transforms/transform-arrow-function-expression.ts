@@ -3,17 +3,10 @@ import type * as babel from '@babel/types';
 
 import { type NodeTransformer } from '../node-transformer.ts';
 
-const commonProperties = {
-  id: null,
-  generator: false,
-  async: false,
-  expression: true,
-} as const;
-
 export const visitArrowFunction: AstVisitor['visitArrowFunction'] = (
   node: ArrowFunction,
   transformer: NodeTransformer,
-): babel.ArrowFunctionExpression & { id: null } => ({
+): babel.ArrowFunctionExpression => ({
   type: 'ArrowFunctionExpression',
   params: node.parameters.map((parameter) =>
     transformer.createNode<babel.Identifier>(
@@ -22,5 +15,6 @@ export const visitArrowFunction: AstVisitor['visitArrowFunction'] = (
     ),
   ),
   body: transformer.transformChild<babel.Expression>(node.body),
-  ...commonProperties,
+  generator: false,
+  async: false,
 });

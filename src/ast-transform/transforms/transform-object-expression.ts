@@ -53,8 +53,6 @@ export const visitLiteralMap = (
             >(valueNode),
           shorthand,
           computed: false,
-          // @ts-expect-error -- Missed in types
-          method: false,
         },
         range,
       );
