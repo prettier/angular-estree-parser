@@ -1207,7 +1207,7 @@ __metadata:
     vite: "npm:8.4.1"
     vitest: "npm:5.1.2"
   peerDependencies:
-    "@angular/compiler": ">=21"
+    "@angular/compiler": ">=22.3"
   languageName: unknown
   linkType: soft
 
