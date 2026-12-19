@@ -43,6 +43,15 @@ const ast = ngEstreeParser.parseBinding('a | b:c');
 - `parseBinding(input: string): AST` for `[target]="input"`
 - `parseInterpolationExpression(input: string): AST` for `{{input}}`
 - `parseTemplateBindings(input: string): AST` for `*directive="input"`
+- `getBlockParameterExpressionRange(blockName: string, input: string): { start: number; end: number } | undefined` for a single Angular control-flow block parameter. Currently supports `viewport({...})` triggers in `@defer` and `when` expressions in boundary `@error` blocks. Offsets are relative to the input (end exclusive). Returns `undefined` for unsupported or invalid parameters, including conditions the compiler cannot parse without loss.
+
+```js
+const input = 'on viewport({threshold:0.5})';
+const range = ngEstreeParser.getBlockParameterExpressionRange('defer', input);
+//=> { start: 3, end: 28 }
+input.slice(range.start, range.end);
+//=> 'viewport({threshold:0.5})'
+```
 
 ## Development
 

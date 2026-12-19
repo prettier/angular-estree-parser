@@ -1,3 +1,4 @@
+export { getBlockParameterExpressionRange } from './block-parameter.ts';
 export {
   parseAction,
   parseBinding,
