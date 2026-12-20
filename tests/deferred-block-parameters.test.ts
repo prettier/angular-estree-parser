@@ -29,10 +29,10 @@ test('object location', () => {
   const objectExpression = (
     parseDeferredBlockParameters(`${prefix}${text}${suffix}`)
       .triggers[0] as NGViewportDeferredTrigger
-  ).options;
+  ).options?.properties[0];
   const babelAst = parseBabelExpression(
     `${' '.repeat(prefix.length)}${text}${' '.repeat(suffix.length)}`,
-  );
+  ).properties[1];
 
   expect(objectExpression).toStrictEqual(babelAst);
 });

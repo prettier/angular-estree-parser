@@ -34,6 +34,7 @@ export interface NGInteractionDeferredTrigger extends NGBaseNode {
 }
 export interface NGViewportDeferredTrigger extends NGBaseNode {
   type: 'NGViewportDeferredTrigger';
+  reference: string | null;
   options: babel.ObjectExpression | null;
 }
 export interface NGNeverDeferredTrigger extends NGBaseNode {

@@ -135,6 +135,7 @@ function transformViewportDeferredTrigger(
 
   return source.createNode<NGViewportDeferredTrigger>({
     type: 'NGViewportDeferredTrigger',
+    reference: trigger.reference,
     options,
     range: getRange(trigger),
   });
