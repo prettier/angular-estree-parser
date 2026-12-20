@@ -1,22 +1,11 @@
 import type { LocationInformation, StartEnd } from './types.ts';
 import type { NGNode } from './types.ts';
 
-function getCharacterSearchTestFunction(pattern: RegExp | string) {
-  /* c8 ignore next 3 @preserve */
-  if (typeof pattern === 'string') {
-    return (character: string) => character === pattern;
-  }
-
-  return (character: string) => pattern.test(character);
-}
-
 export function getCharacterIndex(
   text: string,
-  pattern: RegExp | string,
+  test: (character: string) => boolean,
   fromIndex: number,
 ) {
-  const test = getCharacterSearchTestFunction(pattern);
-
   for (let index = fromIndex; index < text.length; index++) {
     const character = text[index];
 
@@ -27,9 +16,7 @@ export function getCharacterIndex(
 
   /* c8 ignore next 4 @preserve */
   throw new Error(
-    `Cannot find character ${pattern} from index ${fromIndex} in ${JSON.stringify(
-      text,
-    )}`,
+    `Cannot find character from index ${fromIndex} in ${JSON.stringify(text)}`,
   );
 }
 
