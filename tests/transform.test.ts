@@ -597,7 +597,10 @@ for (const testCase of testCases) {
   );
 }
 
-function runTest(testCase: TestCase, method: (typeof PARSE_METHODS)[number]) {
+const runTest = (
+  testCase: TestCase,
+  method: (typeof PARSE_METHODS)[number],
+) => {
   const { expectedAngularType, expectedEstreeType, text } = testCase;
   const isAllowed = testCase[method] ?? true;
   const parseAngular = angularParser[method];
@@ -637,4 +640,4 @@ function runTest(testCase: TestCase, method: (typeof PARSE_METHODS)[number]) {
       massageAst(babelNode, 'babel'),
     );
   });
-}
+};
