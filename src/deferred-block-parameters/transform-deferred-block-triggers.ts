@@ -72,7 +72,7 @@ function transformBoundDeferredTrigger(
 ) {
   return source.createNode<NGBoundDeferredTrigger>({
     type: 'NGBoundDeferredTrigger',
-    value: transformAstNode(trigger.value, source.text) as babel.Expression,
+    value: transformAstNode(trigger.value, source) as babel.Expression,
     range: getRange(trigger),
   });
 }
@@ -130,7 +130,7 @@ function transformViewportDeferredTrigger(
   source: Source,
 ) {
   const options = trigger.options
-    ? (transformAstNode(trigger.options, source.text) as babel.ObjectExpression)
+    ? (transformAstNode(trigger.options, source) as babel.ObjectExpression)
     : null;
 
   return source.createNode<NGViewportDeferredTrigger>({

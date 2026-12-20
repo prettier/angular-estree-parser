@@ -636,8 +636,6 @@ const runTest = (
     const babelNode = parseBabelExpression(text);
 
     expect(babelNode).toBeDefined();
-    expect(massageAst(estreeNode, 'angular')).toEqual(
-      massageAst(babelNode, 'babel'),
-    );
+    expect(massageAst(estreeNode, 'angular')).toEqual(babelNode);
   });
 };

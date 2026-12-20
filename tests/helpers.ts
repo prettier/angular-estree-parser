@@ -21,7 +21,7 @@ export const parseBabelExpression = (input: string) => {
     comment.range ??= [comment.start, comment.end];
   }
 
-  return ast;
+  return massageAst(ast, 'babel');
 };
 
 export const massageAst = (ast: any, parser: 'babel' | 'angular'): any => {

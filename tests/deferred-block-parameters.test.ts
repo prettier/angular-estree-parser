@@ -1,6 +1,8 @@
 import { outdent } from 'outdent';
 
+import { type NGViewportDeferredTrigger } from '../src/deferred-block-parameters/node-types.ts';
 import { parseDeferredBlockParameters } from '../src/index.ts';
+import { parseBabelExpression } from './helpers.ts';
 
 const testCases = [
   outdent`
@@ -19,3 +21,18 @@ for (const testCase of testCases) {
     expect(ast).toMatchSnapshot();
   });
 }
+
+test('object location', () => {
+  const text = `{trigger:chart, rootMargin:'200px'}`;
+  const prefix = 'on viewport(';
+  const suffix = ')';
+  const objectExpression = (
+    parseDeferredBlockParameters(`${prefix}${text}${suffix}`)
+      .triggers[0] as NGViewportDeferredTrigger
+  ).options;
+  const babelAst = parseBabelExpression(
+    `${' '.repeat(prefix.length)}${text}${' '.repeat(suffix.length)}`,
+  );
+
+  expect(objectExpression).toStrictEqual(babelAst);
+});
