@@ -29,16 +29,14 @@ const transformCall =
     );
     const callee = transformer.transformChild<babel.Expression>(node.receiver);
 
-    if (optional || isOptionalObjectOrCallee(callee)) {
-      return {
-        type: 'OptionalCallExpression',
-        callee,
-        arguments: arguments_,
-        optional,
-      };
-    }
-
-    return { type: 'CallExpression', callee, arguments: arguments_ };
+    return optional || isOptionalObjectOrCallee(callee)
+      ? {
+          type: 'OptionalCallExpression',
+          callee,
+          arguments: arguments_,
+          optional,
+        }
+      : { type: 'CallExpression', callee, arguments: arguments_ };
   };
 
 export const visitCall = transformCall<VisitorCall>(callOptions);
