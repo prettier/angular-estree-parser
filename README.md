@@ -43,6 +43,7 @@ const ast = ngEstreeParser.parseBinding('a | b:c');
 - `parseBinding(input: string): AST` for `[target]="input"`
 - `parseInterpolationExpression(input: string): AST` for `{{input}}`
 - `parseTemplateBindings(input: string): AST` for `*directive="input"`
+- `isBlockParameterCandidate(blockName: string, input: string): boolean` from `angular-estree-parser/block-parameter-candidate` is a fast prefilter. A positive result still requires parsing.
 - `parseBlockParameter(blockName: string, input: string): NGBlockParameter | undefined` for a single Angular control-flow block parameter. Currently supports viewport options in `@defer` and `when` conditions in boundary `@error` blocks. The node contains an ESTree expression, original text before and after it, and ranges relative to the parameter. Returns `undefined` when the parameter is unsupported or cannot be parsed without loss.
 
 ```js

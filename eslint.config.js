@@ -19,6 +19,7 @@ export default tseslint.config(
       unicorn: eslintPluginUnicorn,
     },
     rules: {
+      'arrow-body-style': ['error', 'as-needed'],
       'no-constant-condition': ['error', { checkLoops: false }],
       'simple-import-sort/imports': 'error',
       'simple-import-sort/exports': 'error',

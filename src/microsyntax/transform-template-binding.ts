@@ -18,19 +18,17 @@ import type {
   NGNode,
   StartEnd,
 } from '../types.ts';
-import { lowercaseFirst } from '../utilities.ts';
+import { getCharacterIndex, lowercaseFirst } from '../utilities.ts';
 
-function isExpressionBinding(
+const isExpressionBinding = (
   templateBinding: angular.TemplateBinding,
-): templateBinding is angular.ExpressionBinding {
-  return templateBinding instanceof NGExpressionBinding;
-}
+): templateBinding is angular.ExpressionBinding =>
+  templateBinding instanceof NGExpressionBinding;
 
-function isVariableBinding(
+const isVariableBinding = (
   templateBinding: angular.TemplateBinding,
-): templateBinding is angular.VariableBinding {
-  return templateBinding instanceof NGVariableBinding;
-}
+): templateBinding is angular.VariableBinding =>
+  templateBinding instanceof NGVariableBinding;
 
 class TemplateBindingTransformer extends Source {
   #rawTemplateBindings;
@@ -117,8 +115,9 @@ class TemplateBindingTransformer extends Source {
       return variableBinding.value;
     }
 
-    const index = this.getCharacterIndex(
-      /\S/,
+    const index = getCharacterIndex(
+      this.text,
+      (character) => /^\S$/.test(character),
       variableBinding.sourceSpan.start,
     );
 
@@ -278,11 +277,9 @@ class TemplateBindingTransformer extends Source {
   }
 }
 
-function transformTemplateBindings(
+const transformTemplateBindings = (
   rawTemplateBindings: angular.TemplateBinding[],
   text: string,
-) {
-  return new TemplateBindingTransformer(rawTemplateBindings, text).expressions;
-}
+) => new TemplateBindingTransformer(rawTemplateBindings, text).expressions;
 
 export { transformTemplateBindings };

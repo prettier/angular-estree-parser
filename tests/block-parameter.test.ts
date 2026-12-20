@@ -1,3 +1,4 @@
+import { isBlockParameterCandidate } from '../src/block-parameter-candidate.ts';
 import { parseBlockParameter } from '../src/index.ts';
 
 test.each([
@@ -35,6 +36,7 @@ test.each([
   'parses a parameter tree for %s (%s%s%s)',
   (blockName, prefix, expression, suffix) => {
     const input = prefix + expression + suffix;
+    expect(isBlockParameterCandidate(blockName, input)).toBe(true);
     const ast = parseBlockParameter(blockName, input);
 
     expect(ast).toMatchObject({
@@ -74,7 +76,7 @@ test.each([
   ['error', 'when previousError\r\n && wasAlreadyReported'],
   ['error', 'when previousError\r && wasAlreadyReported'],
   ['error', 'when foo +'],
-])('does not return a range for %s (%s)', (blockName, input) => {
+])('does not return a tree for %s (%s)', (blockName, input) => {
   expect(parseBlockParameter(blockName, input)).toBeUndefined();
 });
 
@@ -105,4 +107,19 @@ test('locates nested ESTree nodes in the original mixed trigger parameter', () =
     },
     after: ', timer(500ms)',
   });
+});
+
+test.each([
+  ['if', 'viewport(x)'],
+  ['defer', 'on idle, timer(1s)'],
+  ['error', 'let err = $error'],
+  ['error', 'whenever ready'],
+])('skips unrelated %s parameters (%s)', (name, text) => {
+  expect(isBlockParameterCandidate(name, text)).toBe(false);
+});
+
+test('a candidate still needs compiler validation', () => {
+  const text = 'on viewport(chart)';
+  expect(isBlockParameterCandidate('defer', text)).toBe(true);
+  expect(parseBlockParameter('defer', text)).toBeUndefined();
 });

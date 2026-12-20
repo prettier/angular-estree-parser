@@ -4,14 +4,11 @@ import {
   TmplAstDeferredBlock,
 } from '@angular/compiler';
 
+import { isBlockParameterCandidate } from './block-parameter-candidate.ts';
 import { parseBinding } from './estree-parser.ts';
 import { type StartEnd } from './types.ts';
 
 function getViewportRange(text: string): StartEnd | undefined {
-  if (!text.includes('viewport')) {
-    return;
-  }
-
   const prefix = '@defer (';
   // A viewport trigger without an explicit reference needs a placeholder.
   const { nodes, errors } = parseTemplate(
@@ -63,32 +60,6 @@ function getErrorConditionRange(text: string): StartEnd | undefined {
   }
 }
 
-/**
- * Finds an Angular expression in a single HTML AST block parameter.
- * Returns offsets relative to the parameter text, or undefined if the
- * parameter is unsupported, invalid, or cannot be parsed without loss.
- */
-function getBlockParameterExpressionRange(
-  blockName: string,
-  text: string,
-): StartEnd | undefined {
-  const range =
-    blockName === 'defer'
-      ? getViewportRange(text)
-      : blockName === 'error'
-        ? getErrorConditionRange(text)
-        : undefined;
-
-  if (
-    range &&
-    range.start >= 0 &&
-    range.start < range.end &&
-    range.end <= text.length
-  ) {
-    return range;
-  }
-}
-
 export type NGBlockParameter = {
   type: 'NGBlockParameter';
   blockName: 'defer' | 'error';
@@ -113,8 +84,20 @@ export function parseBlockParameter(
     return;
   }
 
-  const range = getBlockParameterExpressionRange(blockName, text);
-  if (!range) {
+  if (!isBlockParameterCandidate(blockName, text)) {
+    return;
+  }
+
+  const range =
+    blockName === 'defer'
+      ? getViewportRange(text)
+      : getErrorConditionRange(text);
+  if (
+    !range ||
+    range.start < 0 ||
+    range.start >= range.end ||
+    range.end > text.length
+  ) {
     return;
   }
 

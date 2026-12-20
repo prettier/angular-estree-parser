@@ -2,10 +2,7 @@ import { type AST } from '@angular/compiler';
 import type * as babel from '@babel/types';
 
 import type { NGAst, NGNodeTypes, Range, StartEnd } from './types.ts';
-import {
-  getCharacterIndex,
-  sourceSpanToLocationInformation,
-} from './utilities.ts';
+import { sourceSpanToLocationInformation } from './utilities.ts';
 
 export type RawLocationInformation = AST | StartEnd | Range;
 export type LocationInformation = StartEnd & { range: Range };
@@ -17,10 +14,6 @@ export class Source {
 
   constructor(text: string) {
     this.text = text;
-  }
-
-  getCharacterIndex(pattern: RegExp | string, index: number) {
-    return getCharacterIndex(this.text, pattern, index);
   }
 
   transformSpan(span: StartEnd): LocationInformation {
