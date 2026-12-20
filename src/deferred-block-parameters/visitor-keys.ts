@@ -10,7 +10,7 @@ export const visitorKeys: VisitorKeys<NGDeferredBlockNode> = {
     'prefetchTriggers',
     'hydrateTriggers',
   ],
-  NGBoundDeferredTrigger: [],
+  NGBoundDeferredTrigger: ['value'],
   NGIdleDeferredTrigger: [],
   NGImmediateDeferredTrigger: [],
   NGHoverDeferredTrigger: [],
