@@ -5,17 +5,18 @@ prefetch on viewport({trigger:chart, rootMargin:'200px'}), immediate;
 hydrate on idle, viewport({threshold:0.5}) 1`] = `
 {
   "end": 242,
-  "hydrateTriggers": {
-    "idle": {
+  "hydrateTriggers": [
+    {
       "end": 215,
       "range": [
         200,
         215,
       ],
       "start": 200,
+      "timeout": null,
       "type": "NGIdleDeferredTrigger",
     },
-    "viewport": {
+    {
       "end": 242,
       "options": {
         "end": 258,
@@ -70,9 +71,9 @@ hydrate on idle, viewport({threshold:0.5}) 1`] = `
       "start": 217,
       "type": "NGViewportDeferredTrigger",
     },
-  },
-  "prefetchTriggers": {
-    "immediate": {
+  ],
+  "prefetchTriggers": [
+    {
       "end": 198,
       "range": [
         189,
@@ -81,7 +82,7 @@ hydrate on idle, viewport({threshold:0.5}) 1`] = `
       "start": 189,
       "type": "NGImmediateDeferredTrigger",
     },
-    "viewport": {
+    {
       "end": 187,
       "options": {
         "end": 186,
@@ -136,23 +137,25 @@ hydrate on idle, viewport({threshold:0.5}) 1`] = `
       "start": 130,
       "type": "NGViewportDeferredTrigger",
     },
-  },
+  ],
   "range": [
     8,
     242,
   ],
   "start": 8,
-  "triggers": {
-    "idle": {
+  "triggers": [
+    {
       "end": 15,
       "range": [
         8,
         15,
       ],
       "start": 8,
+      "timeout": null,
       "type": "NGIdleDeferredTrigger",
     },
-    "timer": {
+    {
+      "delay": 500,
       "end": 128,
       "range": [
         116,
@@ -161,7 +164,7 @@ hydrate on idle, viewport({threshold:0.5}) 1`] = `
       "start": 116,
       "type": "NGTimerDeferredTrigger",
     },
-    "viewport": {
+    {
       "end": 114,
       "options": {
         "end": 121,
@@ -325,7 +328,7 @@ hydrate on idle, viewport({threshold:0.5}) 1`] = `
       "start": 17,
       "type": "NGViewportDeferredTrigger",
     },
-  },
+  ],
   "type": "NGDeferredBlockParameters",
 }
 `;

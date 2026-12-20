@@ -15,55 +15,49 @@ import { transformAstNode } from '../ast-transform/index.ts';
 import { type Source } from '../source.ts';
 import type {
   NGBoundDeferredTrigger,
-  NGDeferredBlockTriggers,
   NGHoverDeferredTrigger,
   NGIdleDeferredTrigger,
   NGImmediateDeferredTrigger,
   NGInteractionDeferredTrigger,
   NGNeverDeferredTrigger,
   NGTimerDeferredTrigger,
+  NGTrigger,
   NGViewportDeferredTrigger,
 } from './node-types.ts';
 
 function transformDeferredBlockTriggers(
-  triggers: TmplAstDeferredBlockTriggers,
+  raw: TmplAstDeferredBlockTriggers,
   source: Source,
 ) {
-  const node: NGDeferredBlockTriggers = {};
+  const triggers: NGTrigger[] = [];
 
-  if (triggers.when) {
-    node.when = transformBoundDeferredTrigger(triggers.when, source);
+  if (raw.when) {
+    triggers.push(transformBoundDeferredTrigger(raw.when, source));
   }
-  if (triggers.idle) {
-    node.idle = transformIdleDeferredTrigger(triggers.idle, source);
+  if (raw.idle) {
+    triggers.push(transformIdleDeferredTrigger(raw.idle, source));
   }
-  if (triggers.immediate) {
-    node.immediate = transformImmediateDeferredTrigger(
-      triggers.immediate,
-      source,
-    );
+  if (raw.immediate) {
+    triggers.push(transformImmediateDeferredTrigger(raw.immediate, source));
   }
-  if (triggers.hover) {
-    node.hover = transformHoverDeferredTrigger(triggers.hover, source);
+  if (raw.hover) {
+    triggers.push(transformHoverDeferredTrigger(raw.hover, source));
   }
-  if (triggers.timer) {
-    node.timer = transformTimerDeferredTrigger(triggers.timer, source);
+  if (raw.timer) {
+    triggers.push(transformTimerDeferredTrigger(raw.timer, source));
   }
-  if (triggers.interaction) {
-    node.interaction = transformInteractionDeferredTrigger(
-      triggers.interaction,
-      source,
-    );
+  if (raw.interaction) {
+    triggers.push(transformInteractionDeferredTrigger(raw.interaction, source));
   }
 
-  if (triggers.viewport) {
-    node.viewport = transformViewportDeferredTrigger(triggers.viewport, source);
+  if (raw.viewport) {
+    triggers.push(transformViewportDeferredTrigger(raw.viewport, source));
   }
-  if (triggers.never) {
-    node.never = transformNeverDeferredTrigger(triggers.never, source);
+  if (raw.never) {
+    triggers.push(transformNeverDeferredTrigger(raw.never, source));
   }
 
-  return node;
+  return triggers;
 }
 
 function transformBoundDeferredTrigger(
@@ -82,6 +76,7 @@ function transformIdleDeferredTrigger(
 ) {
   return source.createNode<NGIdleDeferredTrigger>({
     type: 'NGIdleDeferredTrigger',
+    timeout: trigger.timeout,
     range: [trigger.sourceSpan.start.offset, trigger.sourceSpan.end.offset],
   });
 }
@@ -100,6 +95,7 @@ function transformHoverDeferredTrigger(
 ) {
   return source.createNode<NGHoverDeferredTrigger>({
     type: 'NGHoverDeferredTrigger',
+    reference: trigger.reference,
     range: [trigger.sourceSpan.start.offset, trigger.sourceSpan.end.offset],
   });
 }
@@ -109,6 +105,7 @@ function transformTimerDeferredTrigger(
 ) {
   return source.createNode<NGTimerDeferredTrigger>({
     type: 'NGTimerDeferredTrigger',
+    delay: trigger.delay,
     range: [trigger.sourceSpan.start.offset, trigger.sourceSpan.end.offset],
   });
 }
@@ -118,6 +115,7 @@ function transformInteractionDeferredTrigger(
 ) {
   return source.createNode<NGInteractionDeferredTrigger>({
     type: 'NGInteractionDeferredTrigger',
+    reference: trigger.reference,
     range: [trigger.sourceSpan.start.offset, trigger.sourceSpan.end.offset],
   });
 }

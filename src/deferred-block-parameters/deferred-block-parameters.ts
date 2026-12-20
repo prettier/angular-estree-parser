@@ -26,21 +26,21 @@ const isNoneEmptyArray = <T extends readonly unknown[]>(
   Array.isArray(value) && value.length > 0;
 
 function getDeferredBlockTriggers(input: string) {
-  const template = parseTemplate(input, FILE_NAME, templateParseOptions);
+  const parsed = parseTemplate(input, FILE_NAME, templateParseOptions);
 
-  const { errors } = template;
+  const { errors } = parsed;
 
   if (isNoneEmptyArray(errors)) {
     // TODO: More information
     throw new Error(errors[0].msg);
   }
 
-  const { nodes } = template;
+  const { nodes } = parsed;
 
   if (!(
-    isEmptyArray(template.styleUrls) &&
-    isEmptyArray(template.styles) &&
-    isEmptyArray(template.ngContentSelectors) &&
+    isEmptyArray(parsed.styleUrls) &&
+    isEmptyArray(parsed.styles) &&
+    isEmptyArray(parsed.ngContentSelectors) &&
     Array.isArray(nodes) &&
     nodes.length === 1 &&
     nodes[0] instanceof TmplAstDeferredBlock
