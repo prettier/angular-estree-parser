@@ -24,7 +24,7 @@ export const parseBabelExpression = (input: string) => {
   return ast;
 };
 
-export function massageAst(ast: any, parser: 'babel' | 'angular'): any {
+export const massageAst = (ast: any, parser: 'babel' | 'angular'): any => {
   if (!ast || typeof ast !== 'object') {
     return ast;
   }
@@ -67,9 +67,9 @@ export function massageAst(ast: any, parser: 'babel' | 'angular'): any {
   return Object.fromEntries(
     Object.entries(ast).map(([key, value]) => [key, massageAst(value, parser)]),
   );
-}
+};
 
-export function snapshotAst(ast: any, source: string) {
+export const snapshotAst = (ast: any, source: string) => {
   const snapshots: string[] = [];
   const isNode = (x: any) => x && x.type;
   const linesAndColumns = new LinesAndColumns(source);
@@ -106,9 +106,9 @@ export function snapshotAst(ast: any, source: string) {
   });
 
   return wrap(snapshots.join(`\n${'-'.repeat(80)}\n`));
-}
+};
 
-function visitAst(ast: any, fn: (node: any) => void) {
+const visitAst = (ast: any, fn: (node: any) => void) => {
   if (!ast || typeof ast !== 'object') {
     return;
   }
@@ -123,12 +123,12 @@ function visitAst(ast: any, fn: (node: any) => void) {
   }
 
   Object.keys(ast).forEach((key) => visitAst(ast[key], fn));
-}
+};
 
-export function getAngularNodeType(node: angular.AST) {
+export const getAngularNodeType = (node: angular.AST) => {
   while (node instanceof angular.ParenthesizedExpression) {
     node = node.expression;
   }
 
   return node.constructor.name;
-}
+};

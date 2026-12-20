@@ -26,7 +26,7 @@ type ParseContext = {
 };
 
 // https://github.com/angular/angular/blob/5e9707dc84e6590ec8c9d41e7d3be7deb2fa7c53/packages/compiler/test/expression_parser/utils/span.ts
-function getParseSourceSpan(text: string): ParseContext {
+const getParseSourceSpan = (text: string): ParseContext => {
   const file = new ParseSourceFile(text, FILE_NAME);
   const start = new ParseLocation(file, 0, 0, 0);
   const end = start.moveBy(text.length);
@@ -38,14 +38,12 @@ function getParseSourceSpan(text: string): ParseContext {
     end,
     sourceSpan,
   };
-}
+};
 
 let parser: Parser;
-function getParser() {
-  return (parser ??= new Parser(new Lexer()));
-}
+const getParser = () => (parser ??= new Parser(new Lexer()));
 
-function extractComments(text: string) {
+const extractComments = (text: string) => {
   const commentStart = getCommentStart(text);
 
   if (commentStart === null) {
@@ -62,16 +60,16 @@ function extractComments(text: string) {
   };
 
   return [comment];
-}
+};
 
-function throwErrors<
+const throwErrors = <
   ResultType extends ASTWithSource | TemplateBindingParseResult,
 >(
   parseResult: ParseContext & {
     result: ResultType;
     comments: CommentLine[];
   },
-) {
+) => {
   const { result } = parseResult;
 
   if (result.errors.length !== 0) {
@@ -111,7 +109,7 @@ function throwErrors<
   }
 
   return parseResult;
-}
+};
 
 const createAstParser =
   (
