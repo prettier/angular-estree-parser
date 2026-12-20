@@ -39,30 +39,30 @@ test.each([
     expect(isBlockParameterCandidate(blockName, input)).toBe(true);
     const ast = parseBlockParameter(blockName, input);
 
-    expect(ast).toMatchObject({
-      type: 'NGBlockParameter',
-      blockName,
-      before: prefix,
-      after: suffix,
-      range: [0, input.length],
-      expression: {
-        range: expression.startsWith('(')
-          ? [prefix.length + 1, prefix.length + expression.length - 1]
-          : [prefix.length, prefix.length + expression.length],
-      },
-    });
-    expect(ast?.expression.type).not.toBe('NGEmptyExpression');
+    expect(ast?.range).toEqual([0, input.length]);
+    const target =
+      ast?.type === 'NGDeferredParameter'
+        ? ast.triggers.find((trigger) => trigger.type === 'NGViewportTrigger')
+        : ast?.expression;
+    expect(target?.range).toEqual(
+      expression.startsWith('(')
+        ? [prefix.length + 1, prefix.length + expression.length - 1]
+        : [prefix.length, prefix.length + expression.length],
+    );
+    expect(target?.type).not.toBe('NGEmptyExpression');
   },
 );
 
 test.each([
   ['if', 'when condition'],
   ['defer', ''],
+  ['defer', 'on idle;'],
+  ['defer', 'on idle; on viewport'],
+  ['defer', 'on idle; prefetch on immediate'],
+  ['defer', 'when ready // comment'],
+  ['defer', 'on timer(bad)'],
+  ['error', 'when ready // comment'],
   ['error', ''],
-  ['defer', 'when ready'],
-  ['defer', 'when viewport'],
-  ['defer', 'on viewport'],
-  ['defer', 'on viewport(chart)'],
   ['defer', 'on viewport({threshold:dynamicValue})'],
   ['defer', 'hydrate on viewport({trigger:chart,threshold:0.5})'],
   ['defer', 'on viewport({threshold:})'],
@@ -83,29 +83,125 @@ test.each([
 test('does not return an incorrect range for a repeated when keyword', () => {
   // Angular 22.3 can report the first "when" as the condition's source span.
   // Accept a correct range if a future compiler fixes the source span.
+  const ast = parseBlockParameter('error', 'when when');
   expect([undefined, 5]).toContain(
-    parseBlockParameter('error', 'when when')?.expression.start,
+    ast?.type === 'NGErrorParameter' ? ast.expression.start : undefined,
   );
 });
 
-test('locates nested ESTree nodes in the original mixed trigger parameter', () => {
-  const input = 'on idle, viewport({threshold:0.5},), timer(500ms)';
+test('preserves order, original units and nested offsets in mixed triggers', () => {
+  const input = 'on idle, viewport({threshold:0.5},), timer(1s)';
   const ast = parseBlockParameter('defer', input);
   expect(ast).toMatchObject({
-    before: 'on idle, ',
-    expression: {
-      type: 'CallExpression',
-      callee: { type: 'Identifier', name: 'viewport', start: 9 },
-      arguments: [
-        {
+    type: 'NGDeferredParameter',
+    phase: 'main',
+    triggers: [
+      { type: 'NGIdleTrigger', range: [3, 7], timeout: null },
+      {
+        type: 'NGViewportTrigger',
+        range: [9, 35],
+        reference: null,
+        options: {
           type: 'ObjectExpression',
+          range: [18, 33],
           properties: [
-            { value: { type: 'NumericLiteral', value: 0.5, range: [29, 32] } },
+            {
+              key: { name: 'threshold', range: [19, 28] },
+              value: {
+                type: 'NumericLiteral',
+                value: 0.5,
+                range: [29, 32],
+                extra: { raw: '0.5' },
+              },
+            },
           ],
         },
+      },
+      { type: 'NGTimerTrigger', delay: 1000, range: [37, 46] },
+    ],
+  });
+});
+
+test.each([
+  [
+    'on viewport',
+    'main',
+    { type: 'NGViewportTrigger', reference: null, options: null },
+  ],
+  [
+    'on viewport(chart)',
+    'main',
+    { type: 'NGViewportTrigger', reference: 'chart', options: null },
+  ],
+  ['hydrate never', 'hydrate', { type: 'NGNeverTrigger' }],
+  ['prefetch on immediate', 'prefetch', { type: 'NGImmediateTrigger' }],
+  [
+    'on interaction(button)',
+    'main',
+    { type: 'NGInteractionTrigger', reference: 'button' },
+  ],
+  ['on hover(link)', 'main', { type: 'NGHoverTrigger', reference: 'link' }],
+  ['on idle(2s)', 'main', { type: 'NGIdleTrigger', timeout: 2000 }],
+  [
+    'when viewport',
+    'main',
+    { type: 'NGWhenTrigger', expression: { name: 'viewport', range: [5, 13] } },
+  ],
+  [
+    'prefetch when x && y',
+    'prefetch',
+    {
+      type: 'NGWhenTrigger',
+      expression: { type: 'LogicalExpression', right: { range: [19, 20] } },
+    },
+  ],
+  [
+    'hydrate when ready',
+    'hydrate',
+    { type: 'NGWhenTrigger', expression: { name: 'ready' } },
+  ],
+] as const)('parses %s', (input, phase, trigger) => {
+  expect(parseBlockParameter('defer', input)).toMatchObject({
+    type: 'NGDeferredParameter',
+    phase,
+    triggers: [trigger],
+  });
+});
+
+test('retains the extracted trigger key in its original position', () => {
+  const text =
+    'on viewport({threshold:0.2, "trigger": chart, rootMargin:"1px"})';
+  expect(parseBlockParameter('defer', text)).toMatchObject({
+    triggers: [
+      {
+        reference: 'chart',
+        options: {
+          properties: [
+            { key: { name: 'threshold' } },
+            {
+              key: { value: 'trigger', extra: { raw: '"trigger"' } },
+              value: { name: 'chart' },
+            },
+            { key: { name: 'rootMargin' } },
+          ],
+        },
+      },
+    ],
+  });
+});
+
+test('rebases nested expression spans without changing raw values', () => {
+  const text = 'when check(item?.name, "🙂")';
+  expect(parseBlockParameter('error', text)).toMatchObject({
+    type: 'NGErrorParameter',
+    expression: {
+      type: 'CallExpression',
+      callee: { range: [5, 10] },
+      arguments: [
+        { type: 'OptionalMemberExpression', property: { range: [17, 21] } },
+        { extra: { raw: '"🙂"' }, range: [23, 27] },
       ],
     },
-    after: ', timer(500ms)',
   });
 });
 
@@ -119,7 +215,40 @@ test.each([
 });
 
 test('a candidate still needs compiler validation', () => {
-  const text = 'on viewport(chart)';
+  const text = 'on viewport({threshold:invalid})';
   expect(isBlockParameterCandidate('defer', text)).toBe(true);
   expect(parseBlockParameter('defer', text)).toBeUndefined();
+});
+
+test('uses the original source for every viewport option after another trigger', () => {
+  const input = `on idle, viewport ( { rootMargin:'100px 20px', scrollMargin:'50px', threshold:[0,0.5,1] } ), timer(500ms)`;
+  expect(parseBlockParameter('defer', input)).toMatchObject({
+    triggers: [
+      { type: 'NGIdleTrigger' },
+      {
+        options: {
+          properties: [
+            { value: { extra: { raw: "'100px 20px'" } } },
+            { value: { extra: { raw: "'50px'" } } },
+            {
+              value: {
+                elements: [
+                  { extra: { raw: '0' } },
+                  { extra: { raw: '0.5' } },
+                  { extra: { raw: '1' } },
+                ],
+              },
+            },
+          ],
+        },
+      },
+      { delay: 500 },
+    ],
+  });
+});
+
+test('accepts a trailing comma without changing the last trigger range', () => {
+  expect(parseBlockParameter('defer', 'on idle,')).toMatchObject({
+    triggers: [{ range: [3, 7] }],
+  });
 });

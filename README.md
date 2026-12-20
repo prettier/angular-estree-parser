@@ -43,17 +43,18 @@ const ast = ngEstreeParser.parseBinding('a | b:c');
 - `parseBinding(input: string): AST` for `[target]="input"`
 - `parseInterpolationExpression(input: string): AST` for `{{input}}`
 - `parseTemplateBindings(input: string): AST` for `*directive="input"`
-- `isBlockParameterCandidate(blockName: string, input: string): boolean` from `angular-estree-parser/block-parameter-candidate` is a fast prefilter. A positive result still requires parsing.
-- `parseBlockParameter(blockName: string, input: string): NGBlockParameter | undefined` for a single Angular control-flow block parameter. Currently supports viewport options in `@defer` and `when` conditions in boundary `@error` blocks. The node contains an ESTree expression, original text before and after it, and ranges relative to the parameter. Returns `undefined` when the parameter is unsupported or cannot be parsed without loss.
+- `isBlockParameterCandidate(blockName: string, input: string): boolean` from `angular-estree-parser/block-parameter-candidate` is a compiler-free prefilter for viewport and boundary condition formatting. Use the parser directly to inspect all triggers.
+- `parseBlockParameter(blockName: string, input: string): NGBlockParameter | undefined` for Angular control flow. Pass a single parameter from the HTML AST, excluding the surrounding parentheses. A deferred parameter contains a phase (`main`, `prefetch` or `hydrate`) and triggers in source order. A boundary `@error` condition contains an ESTree expression. All offsets are relative to the input. Returns `undefined` when the parameter is unsupported or cannot be parsed without loss.
 
 ```js
 const parameter = ngEstreeParser.parseBlockParameter(
   'defer',
   'on idle, viewport({threshold:0.5}), timer(500ms)',
 );
-// parameter.before: 'on idle, '
-// parameter.expression: CallExpression
-// parameter.after: ', timer(500ms)'
+// parameter.type: NGDeferredParameter
+// parameter.triggers[0].type: NGIdleTrigger
+// parameter.triggers[1].options.type: ObjectExpression
+// parameter.triggers[2].delay: 500 (milliseconds)
 ```
 
 ## Development
