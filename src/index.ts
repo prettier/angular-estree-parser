@@ -1,3 +1,4 @@
+export { parseDeferredBlockParameters } from './deferred-block-parameters/deferred-block-parameters.ts';
 export {
   parseAction,
   parseBinding,

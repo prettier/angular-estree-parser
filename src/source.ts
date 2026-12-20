@@ -1,10 +1,10 @@
-import { type AST } from '@angular/compiler';
+import { type AST, type ParseSourceSpan } from '@angular/compiler';
 import type * as babel from '@babel/types';
 
 import type { NGAst, NGNodeTypes, Range, StartEnd } from './types.ts';
 import { sourceSpanToLocationInformation } from './utilities.ts';
 
-export type RawLocationInformation = AST | StartEnd | Range;
+export type RawLocationInformation = AST | ParseSourceSpan | StartEnd | Range;
 export type LocationInformation = StartEnd & { range: Range };
 export type IncompleteNode<Node extends { type: NGNodeTypes }> =
   Partial<Node> & { type: Node['type'] };

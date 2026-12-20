@@ -1,7 +1,8 @@
 import { type NGNode } from './ast-transform/node-types.ts';
+import { type NGDeferredBlockNode } from './deferred-block-parameters/node-types.ts';
 import { type NGMicrosyntaxNode } from './microsyntax/microsyntax-node-types.ts';
 
-export type NGAst = NGNode | NGMicrosyntaxNode;
+export type NGAst = NGNode | NGMicrosyntaxNode | NGDeferredBlockNode;
 export type NGNodeTypes = NGAst['type'];
 export type NGNodeMap = {
   [NodeType in NGNodeTypes]: Extract<NGAst, { type: NodeType }>;

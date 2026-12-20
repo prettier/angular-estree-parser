@@ -1186,6 +1186,7 @@ __metadata:
     jest-snapshot-serializer-raw: "npm:2.0.0"
     lines-and-columns: "npm:2.0.4"
     npm-run-all2: "npm:9.1.0"
+    outdent: "npm:0.8.0"
     prettier: "npm:3.10.3"
     release-it: "npm:21.3.0"
     tsdown: "npm:0.23.11"
@@ -2828,6 +2829,13 @@ __metadata:
     macos-release: "npm:^3.4.0"
     windows-release: "npm:^7.1.0"
   checksum: 10/8f4e341ccc2680149b6b15f4bd04315e0ca136fb4143a5137bb811eb85c91d0391889d905fb764702ad55a2c4b262438c4d899f1d2a4df5f0e5d5df7b14e2dbf
+  languageName: node
+  linkType: hard
+
+"outdent@npm:0.8.0":
+  version: 0.8.0
+  resolution: "outdent@npm:0.8.0"
+  checksum: 10/a556c5c308705ad4e3441be435f2b2cf014cb5f9753a24cbd080eadc473b988c77d0d529a6a9a57c3931fb4178e5a81d668cc4bc49892b668191a5d0ba3df76e
   languageName: node
   linkType: hard
 
