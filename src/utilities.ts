@@ -33,8 +33,8 @@ export function getCharacterIndex(
   );
 }
 
-export function lowercaseFirst(str: string) {
-  return str.slice(0, 1).toLowerCase() + str.slice(1);
+export function lowercaseFirst(string: string) {
+  return string.charAt(0).toLowerCase() + string.slice(1);
 }
 
 export function sourceSpanToLocationInformation(
