@@ -14,6 +14,8 @@ for (const testCase of testCases) {
   test(testCase, () => {
     const input = testCase;
     const ast = parseDeferredBlockParameters(input);
+    const { start, end } = ast;
+    expect({ start, end }).toStrictEqual({ start: 0, end: input.length });
     expect(ast).toMatchSnapshot();
   });
 }
