@@ -1,3 +1,4 @@
+export type { NGBlockParameter } from './block-parameter.ts';
 import { type NGNode } from './ast-transform/node-types.ts';
 import { type NGMicrosyntaxNode } from './microsyntax/microsyntax-node-types.ts';
 

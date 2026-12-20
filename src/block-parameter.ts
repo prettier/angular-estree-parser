@@ -4,6 +4,7 @@ import {
   TmplAstDeferredBlock,
 } from '@angular/compiler';
 
+import { parseBinding } from './estree-parser.ts';
 import { type StartEnd } from './types.ts';
 
 function getViewportRange(text: string): StartEnd | undefined {
@@ -67,7 +68,7 @@ function getErrorConditionRange(text: string): StartEnd | undefined {
  * Returns offsets relative to the parameter text, or undefined if the
  * parameter is unsupported, invalid, or cannot be parsed without loss.
  */
-export function getBlockParameterExpressionRange(
+function getBlockParameterExpressionRange(
   blockName: string,
   text: string,
 ): StartEnd | undefined {
@@ -86,4 +87,60 @@ export function getBlockParameterExpressionRange(
   ) {
     return range;
   }
+}
+
+export type NGBlockParameter = {
+  type: 'NGBlockParameter';
+  blockName: 'defer' | 'error';
+  range: [number, number];
+  start: number;
+  end: number;
+  before: string;
+  expression: Omit<ReturnType<typeof parseBinding>, 'comments'>;
+  after: string;
+  comments: ReturnType<typeof parseBinding>['comments'];
+};
+
+/**
+ * Parses one complete HTML AST block parameter. Preserve text outside the
+ * embedded expression until Angular exposes its trigger AST as a tooling API.
+ */
+export function parseBlockParameter(
+  blockName: string,
+  text: string,
+): NGBlockParameter | undefined {
+  if (blockName !== 'defer' && blockName !== 'error') {
+    return;
+  }
+
+  const range = getBlockParameterExpressionRange(blockName, text);
+  if (!range) {
+    return;
+  }
+
+  const { start, end } = range;
+  const before = text.slice(0, start);
+  let source = text.slice(start, end);
+
+  if (blockName === 'defer') {
+    // The trigger grammar allows a trailing comma. Keep the input width so
+    // the ESTree ranges still point into the original parameter.
+    source = source.replace(/,(\s*\))$/u, ' $1');
+  }
+
+  const { comments, ...expression } = parseBinding(
+    before.replace(/\S/g, ' ') + source,
+  );
+
+  return {
+    type: 'NGBlockParameter',
+    blockName,
+    start: 0,
+    end: text.length,
+    range: [0, text.length],
+    before,
+    expression,
+    after: text.slice(end),
+    comments,
+  };
 }

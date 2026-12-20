@@ -1,4 +1,4 @@
-import { getBlockParameterExpressionRange } from '../src/index.ts';
+import { parseBlockParameter } from '../src/index.ts';
 
 test.each([
   ['defer', 'on ', 'viewport({threshold:0.5})', ''],
@@ -32,15 +32,24 @@ test.each([
   ['error', 'when ', 'shouldRetry({details:{status:404}})', ''],
   ['error', 'when ', 'err.message === "🙂 ); { ]"', ''],
 ])(
-  'returns source offsets for %s (%s%s%s)',
+  'parses a parameter tree for %s (%s%s%s)',
   (blockName, prefix, expression, suffix) => {
     const input = prefix + expression + suffix;
-    const range = getBlockParameterExpressionRange(blockName, input);
+    const ast = parseBlockParameter(blockName, input);
 
-    expect(range).toEqual({
-      start: prefix.length,
-      end: prefix.length + expression.length,
+    expect(ast).toMatchObject({
+      type: 'NGBlockParameter',
+      blockName,
+      before: prefix,
+      after: suffix,
+      range: [0, input.length],
+      expression: {
+        range: expression.startsWith('(')
+          ? [prefix.length + 1, prefix.length + expression.length - 1]
+          : [prefix.length, prefix.length + expression.length],
+      },
     });
+    expect(ast?.expression.type).not.toBe('NGEmptyExpression');
   },
 );
 
@@ -66,13 +75,34 @@ test.each([
   ['error', 'when previousError\r && wasAlreadyReported'],
   ['error', 'when foo +'],
 ])('does not return a range for %s (%s)', (blockName, input) => {
-  expect(getBlockParameterExpressionRange(blockName, input)).toBeUndefined();
+  expect(parseBlockParameter(blockName, input)).toBeUndefined();
 });
 
 test('does not return an incorrect range for a repeated when keyword', () => {
   // Angular 22.3 can report the first "when" as the condition's source span.
   // Accept a correct range if a future compiler fixes the source span.
-  expect([undefined, { start: 5, end: 9 }]).toContainEqual(
-    getBlockParameterExpressionRange('error', 'when when'),
+  expect([undefined, 5]).toContain(
+    parseBlockParameter('error', 'when when')?.expression.start,
   );
+});
+
+test('locates nested ESTree nodes in the original mixed trigger parameter', () => {
+  const input = 'on idle, viewport({threshold:0.5},), timer(500ms)';
+  const ast = parseBlockParameter('defer', input);
+  expect(ast).toMatchObject({
+    before: 'on idle, ',
+    expression: {
+      type: 'CallExpression',
+      callee: { type: 'Identifier', name: 'viewport', start: 9 },
+      arguments: [
+        {
+          type: 'ObjectExpression',
+          properties: [
+            { value: { type: 'NumericLiteral', value: 0.5, range: [29, 32] } },
+          ],
+        },
+      ],
+    },
+    after: ', timer(500ms)',
+  });
 });
