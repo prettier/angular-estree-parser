@@ -53,7 +53,7 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
 
   preview:
-    if: github.repository == 'prettier/angular-estree-parser'
+    if: ${{ !github.event.repository.fork }}
     name: Preview release
     runs-on: ubuntu-latest
     steps:
