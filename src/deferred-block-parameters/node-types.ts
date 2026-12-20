@@ -21,6 +21,7 @@ export interface NGDeferredBlockTriggers {
 }
 
 export interface NGBoundDeferredTrigger extends NGBaseNode {
+  value: babel.Expression;
   type: 'NGBoundDeferredTrigger';
 }
 export interface NGIdleDeferredTrigger extends NGBaseNode {
