@@ -6,11 +6,13 @@ import {
 
 import { Source } from '../source.ts';
 import { FILE_NAME } from '../source-span.ts';
+import { isEmptyArray, isNoneEmptyArray } from '../utilities.ts';
 import { type NGDeferredBlockParameters } from './node-types.ts';
 import { transformDeferredBlockTriggers } from './transform-deferred-block-triggers.ts';
 
 const prefix = '@defer(\n';
 const suffix = '\n){}';
+const prefixLength = prefix.length;
 const templateParseOptions: ParseTemplateOptions = {
   preserveWhitespaces: true,
   preserveLineEndings: true,
@@ -18,15 +20,9 @@ const templateParseOptions: ParseTemplateOptions = {
   enableBlockSyntax: true,
 };
 
-const isEmptyArray = (value: unknown): value is [] =>
-  Array.isArray(value) && value.length === 0;
-const isNoneEmptyArray = <T extends readonly unknown[]>(
-  value: T | null | undefined,
-): value is T & readonly [T[number], ...T[number][]] =>
-  Array.isArray(value) && value.length > 0;
-
 function getDeferredBlockTriggers(input: string) {
-  const parsed = parseTemplate(input, FILE_NAME, templateParseOptions);
+  const text = `${prefix}${input}${suffix}`;
+  const parsed = parseTemplate(text, FILE_NAME, templateParseOptions);
 
   const { errors } = parsed;
 
@@ -60,6 +56,7 @@ function getDeferredBlockTriggers(input: string) {
   }
 
   return {
+    source: new Source({ text, offset: prefixLength }),
     triggers: block.triggers,
     prefetchTriggers: block.prefetchTriggers,
     hydrateTriggers: block.hydrateTriggers,
@@ -69,12 +66,10 @@ function getDeferredBlockTriggers(input: string) {
 function parseDeferredBlockParameters(
   input: string,
 ): NGDeferredBlockParameters {
-  const text = `${prefix}${input}${suffix}`;
-  const { triggers, prefetchTriggers, hydrateTriggers } =
-    getDeferredBlockTriggers(text);
-  const source = new Source(text);
-  const start = prefix.length;
-  const end = prefix.length + input.length;
+  const { source, triggers, prefetchTriggers, hydrateTriggers } =
+    getDeferredBlockTriggers(input);
+  const start = prefixLength;
+  const end = prefixLength + input.length;
   const node = source.createNode<NGDeferredBlockParameters>({
     type: 'NGDeferredBlockParameters',
     triggers: transformDeferredBlockTriggers(triggers, source),
@@ -84,7 +79,6 @@ function parseDeferredBlockParameters(
     end,
   });
 
-  // TODO: Fix the ranges
   return node;
 }
 

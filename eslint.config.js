@@ -23,6 +23,7 @@ export default tseslint.config(
       'no-constant-condition': ['error', { checkLoops: false }],
       'simple-import-sort/imports': 'error',
       'simple-import-sort/exports': 'error',
+      'object-shorthand': 'error',
       'unicorn/prefer-at': 'error',
     },
   },

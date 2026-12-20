@@ -4,20 +4,20 @@ exports[`on idle, viewport ( { trigger:chart, rootMargin:'100px 20px', scrollMar
 prefetch on viewport({trigger:chart, rootMargin:'200px'}), immediate;
 hydrate on idle, viewport({threshold:0.5}) 1`] = `
 {
-  "end": 242,
+  "end": 234,
   "hydrateTriggers": [
     {
-      "end": 215,
+      "end": 207,
       "range": [
-        200,
-        215,
+        192,
+        207,
       ],
-      "start": 200,
+      "start": 192,
       "timeout": null,
       "type": "NGIdleDeferredTrigger",
     },
     {
-      "end": 242,
+      "end": 234,
       "options": {
         "end": 258,
         "properties": [
@@ -65,25 +65,25 @@ hydrate on idle, viewport({threshold:0.5}) 1`] = `
         "type": "ObjectExpression",
       },
       "range": [
-        217,
-        242,
+        209,
+        234,
       ],
-      "start": 217,
+      "start": 209,
       "type": "NGViewportDeferredTrigger",
     },
   ],
   "prefetchTriggers": [
     {
-      "end": 198,
+      "end": 190,
       "range": [
-        189,
-        198,
+        181,
+        190,
       ],
-      "start": 189,
+      "start": 181,
       "type": "NGImmediateDeferredTrigger",
     },
     {
-      "end": 187,
+      "end": 179,
       "options": {
         "end": 186,
         "properties": [
@@ -131,41 +131,41 @@ hydrate on idle, viewport({threshold:0.5}) 1`] = `
         "type": "ObjectExpression",
       },
       "range": [
-        130,
-        187,
+        122,
+        179,
       ],
-      "start": 130,
+      "start": 122,
       "type": "NGViewportDeferredTrigger",
     },
   ],
   "range": [
-    8,
-    242,
+    0,
+    234,
   ],
-  "start": 8,
+  "start": 0,
   "triggers": [
     {
-      "end": 15,
+      "end": 7,
       "range": [
-        8,
-        15,
+        0,
+        7,
       ],
-      "start": 8,
+      "start": 0,
       "timeout": null,
       "type": "NGIdleDeferredTrigger",
     },
     {
       "delay": 500,
-      "end": 128,
+      "end": 120,
       "range": [
-        116,
-        128,
+        108,
+        120,
       ],
-      "start": 116,
+      "start": 108,
       "type": "NGTimerDeferredTrigger",
     },
     {
-      "end": 114,
+      "end": 106,
       "options": {
         "end": 121,
         "properties": [
@@ -322,10 +322,10 @@ hydrate on idle, viewport({threshold:0.5}) 1`] = `
         "type": "ObjectExpression",
       },
       "range": [
-        17,
-        114,
+        9,
+        106,
       ],
-      "start": 17,
+      "start": 9,
       "type": "NGViewportDeferredTrigger",
     },
   ],

@@ -1,6 +1,7 @@
 import type {
   TmplAstBoundDeferredTrigger,
   TmplAstDeferredBlockTriggers,
+  TmplAstDeferredTrigger,
   TmplAstHoverDeferredTrigger,
   TmplAstIdleDeferredTrigger,
   TmplAstImmediateDeferredTrigger,
@@ -60,6 +61,11 @@ function transformDeferredBlockTriggers(
   return triggers;
 }
 
+const getRange = (trigger: TmplAstDeferredTrigger): [number, number] => [
+  trigger.sourceSpan.start.offset,
+  trigger.sourceSpan.end.offset,
+];
+
 function transformBoundDeferredTrigger(
   trigger: TmplAstBoundDeferredTrigger,
   source: Source,
@@ -67,7 +73,7 @@ function transformBoundDeferredTrigger(
   return source.createNode<NGBoundDeferredTrigger>({
     type: 'NGBoundDeferredTrigger',
     value: transformAstNode(trigger.value, source.text) as babel.Expression,
-    range: [trigger.sourceSpan.start.offset, trigger.sourceSpan.end.offset],
+    range: getRange(trigger),
   });
 }
 function transformIdleDeferredTrigger(
@@ -77,7 +83,7 @@ function transformIdleDeferredTrigger(
   return source.createNode<NGIdleDeferredTrigger>({
     type: 'NGIdleDeferredTrigger',
     timeout: trigger.timeout,
-    range: [trigger.sourceSpan.start.offset, trigger.sourceSpan.end.offset],
+    range: getRange(trigger),
   });
 }
 function transformImmediateDeferredTrigger(
@@ -86,7 +92,7 @@ function transformImmediateDeferredTrigger(
 ) {
   return source.createNode<NGImmediateDeferredTrigger>({
     type: 'NGImmediateDeferredTrigger',
-    range: [trigger.sourceSpan.start.offset, trigger.sourceSpan.end.offset],
+    range: getRange(trigger),
   });
 }
 function transformHoverDeferredTrigger(
@@ -96,7 +102,7 @@ function transformHoverDeferredTrigger(
   return source.createNode<NGHoverDeferredTrigger>({
     type: 'NGHoverDeferredTrigger',
     reference: trigger.reference,
-    range: [trigger.sourceSpan.start.offset, trigger.sourceSpan.end.offset],
+    range: getRange(trigger),
   });
 }
 function transformTimerDeferredTrigger(
@@ -106,7 +112,7 @@ function transformTimerDeferredTrigger(
   return source.createNode<NGTimerDeferredTrigger>({
     type: 'NGTimerDeferredTrigger',
     delay: trigger.delay,
-    range: [trigger.sourceSpan.start.offset, trigger.sourceSpan.end.offset],
+    range: getRange(trigger),
   });
 }
 function transformInteractionDeferredTrigger(
@@ -116,7 +122,7 @@ function transformInteractionDeferredTrigger(
   return source.createNode<NGInteractionDeferredTrigger>({
     type: 'NGInteractionDeferredTrigger',
     reference: trigger.reference,
-    range: [trigger.sourceSpan.start.offset, trigger.sourceSpan.end.offset],
+    range: getRange(trigger),
   });
 }
 function transformViewportDeferredTrigger(
@@ -130,7 +136,7 @@ function transformViewportDeferredTrigger(
   return source.createNode<NGViewportDeferredTrigger>({
     type: 'NGViewportDeferredTrigger',
     options,
-    range: [trigger.sourceSpan.start.offset, trigger.sourceSpan.end.offset],
+    range: getRange(trigger),
   });
 }
 
@@ -140,7 +146,7 @@ function transformNeverDeferredTrigger(
 ) {
   return source.createNode<NGNeverDeferredTrigger>({
     type: 'NGNeverDeferredTrigger',
-    range: [trigger.sourceSpan.start.offset, trigger.sourceSpan.end.offset],
+    range: getRange(trigger),
   });
 }
 
