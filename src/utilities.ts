@@ -1,11 +1,11 @@
 import type { LocationInformation, StartEnd } from './types.ts';
 import type { NGNode } from './types.ts';
 
-export function getCharacterIndex(
+export const getCharacterIndex = (
   text: string,
   test: (character: string) => boolean,
   fromIndex: number,
-) {
+) => {
   for (let index = fromIndex; index < text.length; index++) {
     const character = text[index];
 
@@ -18,30 +18,21 @@ export function getCharacterIndex(
   throw new Error(
     `Cannot find character from index ${fromIndex} in ${JSON.stringify(text)}`,
   );
-}
+};
 
-export function lowercaseFirst(string: string) {
-  return string.charAt(0).toLowerCase() + string.slice(1);
-}
+export const lowercaseFirst = (string: string) =>
+  string.charAt(0).toLowerCase() + string.slice(1);
 
-export function sourceSpanToLocationInformation(
-  span: StartEnd,
-): LocationInformation {
-  const { start, end } = span;
-  return {
-    start,
-    end,
-    range: [start, end],
-  };
-}
+export const sourceSpanToLocationInformation = ({
+  start,
+  end,
+}: StartEnd): LocationInformation => ({ start, end, range: [start, end] });
 
-function isParenthesized(node: NGNode) {
-  return Boolean(node.extra?.parenthesized);
-}
+const isParenthesized = (node: NGNode) => Boolean(node.extra?.parenthesized);
 
-export function isOptionalObjectOrCallee(node: NGNode): boolean {
-  if (node.type === 'TSNonNullExpression' && !isParenthesized(node)) {
-    return isOptionalObjectOrCallee(node.expression);
+export const isOptionalObjectOrCallee = (node: NGNode): boolean => {
+  while (node.type === 'TSNonNullExpression' && !isParenthesized(node)) {
+    node = node.expression;
   }
 
   return (
@@ -49,4 +40,4 @@ export function isOptionalObjectOrCallee(node: NGNode): boolean {
       node.type === 'OptionalMemberExpression') &&
     !isParenthesized(node)
   );
-}
+};

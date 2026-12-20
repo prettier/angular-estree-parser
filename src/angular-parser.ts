@@ -13,6 +13,9 @@ import { type CommentLine } from './types.ts';
 import { sourceSpanToLocationInformation } from './utilities.ts';
 
 const FILE_NAME = 'test.html';
+const getCommentStart: (input: string) => number | null =
+  // @ts-expect-error -- need to call private _commentStart
+  Parser.prototype._commentStart;
 
 type ParseContext = {
   text: string;
@@ -41,10 +44,6 @@ let parser: Parser;
 function getParser() {
   return (parser ??= new Parser(new Lexer()));
 }
-
-const getCommentStart = (text: string): number | null =>
-  // @ts-expect-error -- need to call private _commentStart
-  Parser.prototype._commentStart(text);
 
 function extractComments(text: string) {
   const commentStart = getCommentStart(text);
