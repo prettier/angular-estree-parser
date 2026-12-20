@@ -18,7 +18,7 @@ import type {
   NGNode,
   StartEnd,
 } from '../types.ts';
-import { lowercaseFirst } from '../utilities.ts';
+import { getCharacterIndex, lowercaseFirst } from '../utilities.ts';
 
 function isExpressionBinding(
   templateBinding: angular.TemplateBinding,
@@ -117,8 +117,9 @@ class TemplateBindingTransformer extends Source {
       return variableBinding.value;
     }
 
-    const index = this.getCharacterIndex(
-      /\S/,
+    const index = getCharacterIndex(
+      this.text,
+      (character) => /^\S$/.test(character),
       variableBinding.sourceSpan.start,
     );
 
