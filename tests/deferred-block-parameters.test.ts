@@ -36,3 +36,21 @@ test('object location', () => {
 
   expect(objectExpression).toStrictEqual(babelAst);
 });
+
+test('object location 2', () => {
+  const text = `{threshold:0.25,rootMargin:'1px'}`;
+  const prefix = 'on hover(chart), viewport(';
+  const suffix = '), timer(1s)';
+  const objectExpression = (
+    parseDeferredBlockParameters(`${prefix}${text}${suffix}`)
+      .triggers[2] as NGViewportDeferredTrigger
+  ).options;
+
+  console.log(objectExpression);
+  const babelAst = parseBabelExpression(
+    `${' '.repeat(prefix.length)}${text}${' '.repeat(suffix.length)}`,
+  );
+  delete babelAst.comments;
+
+  expect(objectExpression).toStrictEqual(babelAst);
+});
