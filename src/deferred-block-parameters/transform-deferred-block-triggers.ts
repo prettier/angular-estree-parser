@@ -65,7 +65,7 @@ type TriggerBasicInformation = {
   raw: string;
   start: number;
   end: number;
-  onOrWhen?: 'on' | 'when';
+  whenOrOn?: 'when' | 'on';
 };
 const getTriggerBaseInformation = (trigger: TmplAstDeferredTrigger) => {
   const text = trigger.sourceSpan.start.file.content;
@@ -79,10 +79,10 @@ const getTriggerBaseInformation = (trigger: TmplAstDeferredTrigger) => {
 
   const whenOrOnSourceSpan = trigger.whenOrOnSourceSpan;
   if (whenOrOnSourceSpan) {
-    properties.onOrWhen = text.slice(
+    properties.whenOrOn = text.slice(
       whenOrOnSourceSpan.start.offset,
       whenOrOnSourceSpan.end.offset,
-    ) as 'on' | 'when';
+    ) as TriggerBasicInformation['whenOrOn'];
   }
 
   return properties;
