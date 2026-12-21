@@ -17,12 +17,12 @@ import {
 import type { ObjectExpression } from '@babel/types';
 
 import { transformAstNode } from './ast-transform/index.ts';
-import { parseBinding } from './estree-parser.ts';
 import type { CommentLine, LocationInformation, NGNode } from './types.ts';
 import { sourceSpanToLocationInformation as location } from './utilities.ts';
 
-export type NGDeferredTrigger = LocationInformation &
-  (
+type Phase = 'main' | 'prefetch' | 'hydrate';
+
+export type NGDeferredTrigger = LocationInformation & { phase: Phase } & (
     | { type: 'NGIdleTrigger'; timeout: number | null }
     | { type: 'NGTimerTrigger'; delay: number }
     | { type: 'NGImmediateTrigger' }
@@ -37,15 +37,14 @@ export type NGDeferredTrigger = LocationInformation &
     | { type: 'NGWhenTrigger'; expression: NGNode }
   );
 
-export type NGBlockParameter = LocationInformation & {
+export type NGBlockParameters = LocationInformation & {
   comments: CommentLine[];
 } & (
     | {
-        type: 'NGDeferredParameter';
-        phase: 'main' | 'prefetch' | 'hydrate';
+        type: 'NGDeferredParameters';
         triggers: NGDeferredTrigger[];
       }
-    | { type: 'NGErrorParameter'; expression: NGNode }
+    | { type: 'NGErrorParameters'; expression: NGNode }
   );
 
 // Angular reports absolute template offsets. Transform with the original
@@ -75,6 +74,7 @@ const errorPrefix = '@boundary {} @error (';
 
 function transformTrigger(
   trigger: TmplAstDeferredTrigger,
+  phase: Phase,
   text: string,
 ): NGDeferredTrigger | undefined {
   const name = trigger.nameSpan ?? trigger.whenOrOnSourceSpan;
@@ -82,7 +82,7 @@ function transformTrigger(
   const start = name.start.offset - deferPrefix.length;
   const end = trigger.sourceSpan.end.offset - deferPrefix.length;
   if (start < 0 || start >= end || end > text.length) return;
-  const span = location({ start, end });
+  const span = { ...location({ start, end }), phase };
   if (trigger instanceof TmplAstIdleDeferredTrigger) {
     return { type: 'NGIdleTrigger', ...span, timeout: trigger.timeout };
   }
@@ -110,7 +110,7 @@ function transformTrigger(
       trigger.value instanceof ASTWithSource
         ? trigger.value.ast
         : trigger.value;
-    if (text.slice(ast.sourceSpan.end - deferPrefix.length).trim()) return;
+    if (text.slice(ast.sourceSpan.end - deferPrefix.length, end).trim()) return;
     return {
       type: 'NGWhenTrigger',
       ...span,
@@ -122,33 +122,23 @@ function transformTrigger(
     if (!options)
       return { type: 'NGViewportTrigger', ...span, reference, options: null };
 
+    // https://github.com/angular/angular/issues/72619
     // For non-leading triggers Angular can count the preceding triggers
     // twice. Anchor the compiler's LiteralMap at its opening brace.
     const from = text.indexOf('{', start);
     const to = from + options.sourceSpan.end - options.sourceSpan.start;
     if (from < start || to > end || text[to - 1] !== '}') return;
-    // Angular extracts the "trigger" property and loses its key and position.
-    // Only that case needs the original object parsed again.
-    let object: NGNode;
-    if (reference === null) {
-      object = transformExpression(
-        options,
-        text,
-        options.sourceSpan.start - from,
-      );
-    } else {
-      const { comments, ...binding } = parseBinding(
-        ' '.repeat(from) + text.slice(from, to),
-      );
-      if (comments.length) return;
-      object = binding;
-    }
+    const object = transformExpression(
+      options,
+      text,
+      options.sourceSpan.start - from,
+    );
     if (object.type !== 'ObjectExpression') return;
     return { type: 'NGViewportTrigger', ...span, reference, options: object };
   }
 }
 
-function parseDeferredParameter(text: string): NGBlockParameter | undefined {
+function parseDeferredParameters(text: string): NGBlockParameters | undefined {
   // A placeholder is required for triggers without an explicit reference.
   const { nodes, errors } = parseTemplate(
     deferPrefix + text + ') {} @placeholder {<div></div>}',
@@ -172,38 +162,26 @@ function parseDeferredParameter(text: string): NGBlockParameter | undefined {
     ['prefetch', block.prefetchTriggers],
     ['hydrate', block.hydrateTriggers],
   ] as const;
-  const active = groups.filter(([, group]) => Object.keys(group).length > 0);
-  if (active.length !== 1) return;
-  const [[phase, group]] = active;
   const triggers: NGDeferredTrigger[] = [];
-  for (const trigger of Object.values(group)) {
-    const node = transformTrigger(trigger, text);
-    if (!node) return;
-    triggers.push(node);
+  for (const [phase, group] of groups) {
+    for (const trigger of Object.values(group)) {
+      const node = transformTrigger(trigger, phase, text);
+      if (!node) return;
+      triggers.push(node);
+    }
   }
+  if (!triggers.length) return;
+  // Angular groups triggers by phase, even when clauses are interleaved.
   triggers.sort((a, b) => a.start - b.start);
-  const suffix = text.slice(triggers.at(-1)!.end).trim();
-  if (suffix && suffix !== ',') return;
-  // One HTML parameter can contain a list but never multiple clauses.
-  if (
-    triggers.some(
-      (item, index) =>
-        index > 0 &&
-        text.slice(triggers[index - 1].end, item.start).trim() !== ',',
-    )
-  ) {
-    return;
-  }
   return {
-    type: 'NGDeferredParameter',
+    type: 'NGDeferredParameters',
     ...location({ start: 0, end: text.length }),
-    phase,
     triggers,
     comments: [],
   };
 }
 
-function parseErrorParameter(text: string): NGBlockParameter | undefined {
+function parseErrorParameters(text: string): NGBlockParameters | undefined {
   const { nodes, errors } = parseTemplate(errorPrefix + text + ') {}', '');
   const [block] = nodes;
   if (
@@ -231,17 +209,17 @@ function parseErrorParameter(text: string): NGBlockParameter | undefined {
     return;
   }
   return {
-    type: 'NGErrorParameter',
+    type: 'NGErrorParameters',
     ...location({ start: 0, end: text.length }),
     expression: transformExpression(condition, text, errorPrefix.length),
     comments: [],
   };
 }
 
-export function parseBlockParameter(
+export function parseBlockParameters(
   blockName: string,
   text: string,
-): NGBlockParameter | undefined {
-  if (blockName === 'defer') return parseDeferredParameter(text);
-  if (blockName === 'error') return parseErrorParameter(text);
+): NGBlockParameters | undefined {
+  if (blockName === 'defer') return parseDeferredParameters(text);
+  if (blockName === 'error') return parseErrorParameters(text);
 }

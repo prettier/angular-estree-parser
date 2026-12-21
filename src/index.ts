@@ -1,4 +1,4 @@
-export { parseBlockParameter } from './block-parameter.ts';
+export { parseBlockParameters } from './block-parameter.ts';
 export {
   parseAction,
   parseBinding,

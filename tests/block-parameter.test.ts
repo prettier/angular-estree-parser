@@ -1,5 +1,5 @@
 import { isBlockParameterCandidate } from '../src/block-parameter-candidate.ts';
-import { parseBlockParameter } from '../src/index.ts';
+import { parseBlockParameters } from '../src/index.ts';
 
 test.each([
   ['defer', 'on ', 'viewport({threshold:0.5})', ''],
@@ -37,11 +37,11 @@ test.each([
   (blockName, prefix, expression, suffix) => {
     const input = prefix + expression + suffix;
     expect(isBlockParameterCandidate(blockName, input)).toBe(true);
-    const ast = parseBlockParameter(blockName, input);
+    const ast = parseBlockParameters(blockName, input);
 
     expect(ast?.range).toEqual([0, input.length]);
     const target =
-      ast?.type === 'NGDeferredParameter'
+      ast?.type === 'NGDeferredParameters'
         ? ast.triggers.find((trigger) => trigger.type === 'NGViewportTrigger')
         : ast?.expression;
     expect(target?.range).toEqual(
@@ -56,9 +56,6 @@ test.each([
 test.each([
   ['if', 'when condition'],
   ['defer', ''],
-  ['defer', 'on idle;'],
-  ['defer', 'on idle; on viewport'],
-  ['defer', 'on idle; prefetch on immediate'],
   ['defer', 'when ready // comment'],
   ['defer', 'on timer(bad)'],
   ['error', 'when ready // comment'],
@@ -77,24 +74,23 @@ test.each([
   ['error', 'when previousError\r && wasAlreadyReported'],
   ['error', 'when foo +'],
 ])('does not return a tree for %s (%s)', (blockName, input) => {
-  expect(parseBlockParameter(blockName, input)).toBeUndefined();
+  expect(parseBlockParameters(blockName, input)).toBeUndefined();
 });
 
 test('does not return an incorrect range for a repeated when keyword', () => {
   // Angular 22.3 can report the first "when" as the condition's source span.
   // Accept a correct range if a future compiler fixes the source span.
-  const ast = parseBlockParameter('error', 'when when');
+  const ast = parseBlockParameters('error', 'when when');
   expect([undefined, 5]).toContain(
-    ast?.type === 'NGErrorParameter' ? ast.expression.start : undefined,
+    ast?.type === 'NGErrorParameters' ? ast.expression.start : undefined,
   );
 });
 
 test('preserves order, original units and nested offsets in mixed triggers', () => {
   const input = 'on idle, viewport({threshold:0.5},), timer(1s)';
-  const ast = parseBlockParameter('defer', input);
+  const ast = parseBlockParameters('defer', input);
   expect(ast).toMatchObject({
-    type: 'NGDeferredParameter',
-    phase: 'main',
+    type: 'NGDeferredParameters',
     triggers: [
       { type: 'NGIdleTrigger', range: [3, 7], timeout: null },
       {
@@ -161,27 +157,22 @@ test.each([
     { type: 'NGWhenTrigger', expression: { name: 'ready' } },
   ],
 ] as const)('parses %s', (input, phase, trigger) => {
-  expect(parseBlockParameter('defer', input)).toMatchObject({
-    type: 'NGDeferredParameter',
-    phase,
-    triggers: [trigger],
+  expect(parseBlockParameters('defer', input)).toMatchObject({
+    type: 'NGDeferredParameters',
+    triggers: [{ ...trigger, phase }],
   });
 });
 
-test('retains the extracted trigger key in its original position', () => {
+test('keeps the extracted reference separate from viewport options', () => {
   const text =
     'on viewport({threshold:0.2, "trigger": chart, rootMargin:"1px"})';
-  expect(parseBlockParameter('defer', text)).toMatchObject({
+  expect(parseBlockParameters('defer', text)).toMatchObject({
     triggers: [
       {
         reference: 'chart',
         options: {
           properties: [
             { key: { name: 'threshold' } },
-            {
-              key: { value: 'trigger', extra: { raw: '"trigger"' } },
-              value: { name: 'chart' },
-            },
             { key: { name: 'rootMargin' } },
           ],
         },
@@ -192,8 +183,8 @@ test('retains the extracted trigger key in its original position', () => {
 
 test('rebases nested expression spans without changing raw values', () => {
   const text = 'when check(item?.name, "🙂")';
-  expect(parseBlockParameter('error', text)).toMatchObject({
-    type: 'NGErrorParameter',
+  expect(parseBlockParameters('error', text)).toMatchObject({
+    type: 'NGErrorParameters',
     expression: {
       type: 'CallExpression',
       callee: { range: [5, 10] },
@@ -217,12 +208,12 @@ test.each([
 test('a candidate still needs compiler validation', () => {
   const text = 'on viewport({threshold:invalid})';
   expect(isBlockParameterCandidate('defer', text)).toBe(true);
-  expect(parseBlockParameter('defer', text)).toBeUndefined();
+  expect(parseBlockParameters('defer', text)).toBeUndefined();
 });
 
 test('uses the original source for every viewport option after another trigger', () => {
   const input = `on idle, viewport ( { rootMargin:'100px 20px', scrollMargin:'50px', threshold:[0,0.5,1] } ), timer(500ms)`;
-  expect(parseBlockParameter('defer', input)).toMatchObject({
+  expect(parseBlockParameters('defer', input)).toMatchObject({
     triggers: [
       { type: 'NGIdleTrigger' },
       {
@@ -248,7 +239,61 @@ test('uses the original source for every viewport option after another trigger',
 });
 
 test('accepts a trailing comma without changing the last trigger range', () => {
-  expect(parseBlockParameter('defer', 'on idle,')).toMatchObject({
+  expect(parseBlockParameters('defer', 'on idle,')).toMatchObject({
     triggers: [{ range: [3, 7] }],
   });
+});
+
+test('parses a complete header in source order across phases', () => {
+  const input =
+    'prefetch when x && y; on idle, viewport({trigger:chart,threshold:0.5}); hydrate never; when ready;';
+  const ast = parseBlockParameters('defer', input);
+  expect(ast).toMatchObject({
+    range: [0, input.length],
+    triggers: [
+      {
+        phase: 'prefetch',
+        type: 'NGWhenTrigger',
+        expression: { right: { name: 'y' } },
+      },
+      { phase: 'main', type: 'NGIdleTrigger' },
+      {
+        phase: 'main',
+        type: 'NGViewportTrigger',
+        reference: 'chart',
+        options: { properties: [{ value: { extra: { raw: '0.5' } } }] },
+      },
+      { phase: 'hydrate', type: 'NGNeverTrigger' },
+      { phase: 'main', type: 'NGWhenTrigger', expression: { name: 'ready' } },
+    ],
+  });
+  assert(ast?.type === 'NGDeferredParameters');
+  expect(ast.triggers.map(({ start, end }) => input.slice(start, end))).toEqual(
+    [
+      'when x && y',
+      'idle',
+      'viewport({trigger:chart,threshold:0.5})',
+      'never',
+      'when ready',
+    ],
+  );
+});
+
+test('accepts multiple on clauses and an extracted reference with no other options', () => {
+  expect(
+    parseBlockParameters('defer', 'on idle; on viewport({trigger:chart})'),
+  ).toMatchObject({
+    triggers: [
+      { type: 'NGIdleTrigger' },
+      { reference: 'chart', options: { properties: [] } },
+    ],
+  });
+});
+
+test.each([
+  'on idle; on idle',
+  'when ready // comment; on idle',
+  'on idle; prefetch on timer(bad)',
+])('rejects invalid or partially consumed headers (%s)', (input) => {
+  expect(parseBlockParameters('defer', input)).toBeUndefined();
 });

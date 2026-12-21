@@ -44,17 +44,22 @@ const ast = ngEstreeParser.parseBinding('a | b:c');
 - `parseInterpolationExpression(input: string): AST` for `{{input}}`
 - `parseTemplateBindings(input: string): AST` for `*directive="input"`
 - `isBlockParameterCandidate(blockName: string, input: string): boolean` from `angular-estree-parser/block-parameter-candidate` is a compiler-free prefilter for viewport and boundary condition formatting. Use the parser directly to inspect all triggers.
-- `parseBlockParameter(blockName: string, input: string): NGBlockParameter | undefined` for Angular control flow. Pass a single parameter from the HTML AST, excluding the surrounding parentheses. A deferred parameter contains a phase (`main`, `prefetch` or `hydrate`) and triggers in source order. A boundary `@error` condition contains an ESTree expression. All offsets are relative to the input. Returns `undefined` when the parameter is unsupported or cannot be parsed without loss.
+- `parseBlockParameters(blockName: string, input: string): NGBlockParameters | undefined` parses the full text between the parentheses of `@defer` or a boundary `@error` condition. Offsets are relative to that text. Invalid or unsupported input returns `undefined`.
+
+Deferred triggers appear in source order. Each has a `phase` of `main`, `prefetch` or `hydrate`. Angular extracts the viewport object's `trigger` property into `reference`. When printing the object, include this reference alongside the remaining `options` properties.
 
 ```js
-const parameter = ngEstreeParser.parseBlockParameter(
+const header = ngEstreeParser.parseBlockParameters(
   'defer',
-  'on idle, viewport({threshold:0.5}), timer(500ms)',
+  'on idle, viewport({trigger: chart, threshold: 0.5}); prefetch when ready',
 );
-// parameter.type: NGDeferredParameter
-// parameter.triggers[0].type: NGIdleTrigger
-// parameter.triggers[1].options.type: ObjectExpression
-// parameter.triggers[2].delay: 500 (milliseconds)
+// header.triggers[0].type === 'NGIdleTrigger'
+// header.triggers[1].reference === 'chart'
+// header.triggers[1].options.properties.length === 1
+// header.triggers[2].phase === 'prefetch'
+
+const condition = ngEstreeParser.parseBlockParameters('error', 'when retry()');
+// condition.expression.type === 'CallExpression'
 ```
 
 ## Development
