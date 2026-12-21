@@ -72,11 +72,13 @@ const getTriggerBaseInformation = (trigger: TmplAstDeferredTrigger) => {
   const start = trigger.sourceSpan.start.offset;
   const end = trigger.sourceSpan.end.offset;
   const properties: TriggerBasicInformation = {
+    // TODO: Remove this
     raw: text.slice(start, end),
     start,
     end,
   };
 
+  // TODO: Confirm if we need this
   const whenOrOnSourceSpan = trigger.whenOrOnSourceSpan;
   if (whenOrOnSourceSpan) {
     properties.whenOrOn = text.slice(
