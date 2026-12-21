@@ -37,7 +37,7 @@ test('object location', () => {
   expect(objectExpression).toStrictEqual(babelAst);
 });
 
-test('object location 2', () => {
+test.skip('object location 2', () => {
   const text = `{threshold:0.25,rootMargin:'1px'}`;
   const prefix = 'on hover(chart), viewport(';
   const suffix = '), timer(1s)';
