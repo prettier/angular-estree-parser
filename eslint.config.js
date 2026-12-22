@@ -21,6 +21,7 @@ export default tseslint.config(
     rules: {
       'arrow-body-style': ['error', 'as-needed'],
       'no-constant-condition': ['error', { checkLoops: false }],
+      'object-shorthand': 'error',
       'simple-import-sort/imports': 'error',
       'simple-import-sort/exports': 'error',
       'unicorn/prefer-at': 'error',
