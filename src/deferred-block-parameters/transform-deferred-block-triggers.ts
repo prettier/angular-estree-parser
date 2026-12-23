@@ -58,7 +58,7 @@ function transformDeferredBlockTriggers(
     triggers.push(transformNeverDeferredTrigger(raw.never, source));
   }
 
-  return triggers;
+  return triggers.sort((a, b) => a.start - b.start);
 }
 
 type TriggerBasicInformation = {
