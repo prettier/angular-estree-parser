@@ -35,7 +35,7 @@ class TemplateBindingTransformer extends Source {
   #text;
 
   constructor(rawTemplateBindings: angular.TemplateBinding[], text: string) {
-    super(text);
+    super({ text });
 
     this.#rawTemplateBindings = rawTemplateBindings;
     this.#text = text;

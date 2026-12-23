@@ -24,6 +24,7 @@ export default tseslint.config(
       'object-shorthand': 'error',
       'simple-import-sort/imports': 'error',
       'simple-import-sort/exports': 'error',
+      'object-shorthand': 'error',
       'unicorn/prefer-at': 'error',
     },
   },

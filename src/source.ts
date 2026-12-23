@@ -1,19 +1,21 @@
-import { type AST } from '@angular/compiler';
+import { type AST, type ParseSourceSpan } from '@angular/compiler';
 import type * as babel from '@babel/types';
 
 import type { NGAst, NGNodeTypes, Range, StartEnd } from './types.ts';
 import { sourceSpanToLocationInformation } from './utilities.ts';
 
-export type RawLocationInformation = AST | StartEnd | Range;
+export type RawLocationInformation = AST | ParseSourceSpan | StartEnd | Range;
 export type LocationInformation = StartEnd & { range: Range };
 export type IncompleteNode<Node extends { type: NGNodeTypes }> =
   Partial<Node> & { type: Node['type'] };
 
 export class Source {
   text;
+  offset;
 
-  constructor(text: string) {
+  constructor({ text, offset = 0 }: { text: string; offset?: number }) {
     this.text = text;
+    this.offset = offset;
   }
 
   transformSpan(span: StartEnd): LocationInformation {
@@ -26,36 +28,29 @@ export class Source {
   ) {
     let start: number | undefined | null = properties.start;
     let end: number | undefined | null = properties.end;
-    let range: Range | undefined = properties.range;
+    const range: Range | undefined = properties.range;
 
     if (location) {
       if (Array.isArray(location)) {
         [start, end] = location;
-        range = location;
       } else {
         ({ start, end } = (location as AST).sourceSpan ?? location);
-        range = [start, end];
       }
     }
 
     /* c8 ignore next 4 @preserve */
     if (range) {
       [start, end] = range;
-    } else if (typeof start === 'number' && typeof end === 'number') {
-      range = [start, end];
     }
 
     /* c8 ignore next 3 @preserve */
-    if (!(typeof start === 'number' && typeof end === 'number' && range)) {
+    if (!(typeof start === 'number' && typeof end === 'number')) {
       throw new Error('Missing location information');
     }
 
     const node = {
       ...properties,
-      start,
-      end,
-      range,
-    } as T & LocationInformation;
+    };
 
     switch (node.type) {
       case 'NumericLiteral':
@@ -69,6 +64,13 @@ export class Source {
       }
     }
 
-    return node;
+    const { offset } = this;
+    start -= offset;
+    end -= offset;
+    node.start = start;
+    node.end = end;
+    node.range = [start, end];
+
+    return node as T & LocationInformation;
   }
 }

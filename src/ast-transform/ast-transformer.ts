@@ -6,7 +6,7 @@ export class AstTransformer extends NodeTransformer {
   constructor(ast: ASTWithSource) {
     super({
       node: ast,
-      text: ast.source!,
+      source: ast.source!,
     });
   }
 }

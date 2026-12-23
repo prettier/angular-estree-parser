@@ -1,0 +1,351 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`on idle, viewport ( { trigger:chart, rootMargin:'100px 20px', scrollMargin:'50px', threshold:[0,0.5,1] } ), timer(500ms);
+prefetch on viewport({trigger:chart, rootMargin:'200px'}), immediate;
+hydrate on idle, viewport({threshold:0.5}) 1`] = `
+{
+  "end": 234,
+  "hydrateTriggers": [
+    {
+      "end": 207,
+      "range": [
+        192,
+        207,
+      ],
+      "raw": "hydrate on idle",
+      "start": 192,
+      "timeout": null,
+      "type": "NGIdleDeferredTrigger",
+      "whenOrOn": "on",
+    },
+    {
+      "end": 234,
+      "options": {
+        "end": 250,
+        "properties": [
+          {
+            "computed": false,
+            "end": 249,
+            "key": {
+              "end": 245,
+              "name": "threshold",
+              "range": [
+                236,
+                245,
+              ],
+              "start": 236,
+              "type": "Identifier",
+            },
+            "range": [
+              236,
+              249,
+            ],
+            "shorthand": false,
+            "start": 236,
+            "type": "ObjectProperty",
+            "value": {
+              "end": 249,
+              "extra": {
+                "raw": "",
+                "rawValue": 0.5,
+              },
+              "range": [
+                246,
+                249,
+              ],
+              "start": 246,
+              "type": "NumericLiteral",
+              "value": 0.5,
+            },
+          },
+        ],
+        "range": [
+          235,
+          250,
+        ],
+        "start": 235,
+        "type": "ObjectExpression",
+      },
+      "range": [
+        209,
+        234,
+      ],
+      "raw": "viewport({threshold:0.5})",
+      "reference": null,
+      "start": 209,
+      "type": "NGViewportDeferredTrigger",
+      "whenOrOn": "on",
+    },
+  ],
+  "prefetchTriggers": [
+    {
+      "end": 179,
+      "options": {
+        "end": 178,
+        "properties": [
+          {
+            "computed": false,
+            "end": 177,
+            "key": {
+              "end": 169,
+              "name": "rootMargin",
+              "range": [
+                159,
+                169,
+              ],
+              "start": 159,
+              "type": "Identifier",
+            },
+            "range": [
+              159,
+              177,
+            ],
+            "shorthand": false,
+            "start": 159,
+            "type": "ObjectProperty",
+            "value": {
+              "end": 177,
+              "extra": {
+                "raw": "'200px'",
+                "rawValue": "200px",
+              },
+              "range": [
+                170,
+                177,
+              ],
+              "start": 170,
+              "type": "StringLiteral",
+              "value": "200px",
+            },
+          },
+        ],
+        "range": [
+          143,
+          178,
+        ],
+        "start": 143,
+        "type": "ObjectExpression",
+      },
+      "range": [
+        122,
+        179,
+      ],
+      "raw": "prefetch on viewport({trigger:chart, rootMargin:'200px'})",
+      "reference": "chart",
+      "start": 122,
+      "type": "NGViewportDeferredTrigger",
+      "whenOrOn": "on",
+    },
+    {
+      "end": 190,
+      "range": [
+        181,
+        190,
+      ],
+      "raw": "immediate",
+      "start": 181,
+      "type": "NGImmediateDeferredTrigger",
+      "whenOrOn": "on",
+    },
+  ],
+  "range": [
+    0,
+    234,
+  ],
+  "start": 0,
+  "triggers": [
+    {
+      "end": 7,
+      "range": [
+        0,
+        7,
+      ],
+      "raw": "on idle",
+      "start": 0,
+      "timeout": null,
+      "type": "NGIdleDeferredTrigger",
+      "whenOrOn": "on",
+    },
+    {
+      "end": 106,
+      "options": {
+        "end": 113,
+        "properties": [
+          {
+            "computed": false,
+            "end": 69,
+            "key": {
+              "end": 56,
+              "name": "rootMargin",
+              "range": [
+                46,
+                56,
+              ],
+              "start": 46,
+              "type": "Identifier",
+            },
+            "range": [
+              46,
+              69,
+            ],
+            "shorthand": false,
+            "start": 46,
+            "type": "ObjectProperty",
+            "value": {
+              "end": 69,
+              "extra": {
+                "raw": "px', scrollM",
+                "rawValue": "100px 20px",
+              },
+              "range": [
+                57,
+                69,
+              ],
+              "start": 57,
+              "type": "StringLiteral",
+              "value": "100px 20px",
+            },
+          },
+          {
+            "computed": false,
+            "end": 90,
+            "key": {
+              "end": 83,
+              "name": "scrollMargin",
+              "range": [
+                71,
+                83,
+              ],
+              "start": 71,
+              "type": "Identifier",
+            },
+            "range": [
+              71,
+              90,
+            ],
+            "shorthand": false,
+            "start": 71,
+            "type": "ObjectProperty",
+            "value": {
+              "end": 90,
+              "extra": {
+                "raw": "hresho",
+                "rawValue": "50px",
+              },
+              "range": [
+                84,
+                90,
+              ],
+              "start": 84,
+              "type": "StringLiteral",
+              "value": "50px",
+            },
+          },
+          {
+            "computed": false,
+            "end": 111,
+            "key": {
+              "end": 101,
+              "name": "threshold",
+              "range": [
+                92,
+                101,
+              ],
+              "start": 92,
+              "type": "Identifier",
+            },
+            "range": [
+              92,
+              111,
+            ],
+            "shorthand": false,
+            "start": 92,
+            "type": "ObjectProperty",
+            "value": {
+              "elements": [
+                {
+                  "end": 104,
+                  "extra": {
+                    "raw": "}",
+                    "rawValue": 0,
+                  },
+                  "range": [
+                    103,
+                    104,
+                  ],
+                  "start": 103,
+                  "type": "NumericLiteral",
+                  "value": 0,
+                },
+                {
+                  "end": 108,
+                  "extra": {
+                    "raw": "), ",
+                    "rawValue": 0.5,
+                  },
+                  "range": [
+                    105,
+                    108,
+                  ],
+                  "start": 105,
+                  "type": "NumericLiteral",
+                  "value": 0.5,
+                },
+                {
+                  "end": 110,
+                  "extra": {
+                    "raw": "i",
+                    "rawValue": 1,
+                  },
+                  "range": [
+                    109,
+                    110,
+                  ],
+                  "start": 109,
+                  "type": "NumericLiteral",
+                  "value": 1,
+                },
+              ],
+              "end": 111,
+              "range": [
+                102,
+                111,
+              ],
+              "start": 102,
+              "type": "ArrayExpression",
+            },
+          },
+        ],
+        "range": [
+          29,
+          113,
+        ],
+        "start": 29,
+        "type": "ObjectExpression",
+      },
+      "range": [
+        9,
+        106,
+      ],
+      "raw": "viewport ( { trigger:chart, rootMargin:'100px 20px', scrollMargin:'50px', threshold:[0,0.5,1] } )",
+      "reference": "chart",
+      "start": 9,
+      "type": "NGViewportDeferredTrigger",
+      "whenOrOn": "on",
+    },
+    {
+      "delay": 500,
+      "end": 120,
+      "range": [
+        108,
+        120,
+      ],
+      "raw": "timer(500ms)",
+      "start": 108,
+      "type": "NGTimerDeferredTrigger",
+      "whenOrOn": "on",
+    },
+  ],
+  "type": "NGDeferredBlockParameters",
+}
+`;

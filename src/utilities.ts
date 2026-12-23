@@ -41,3 +41,11 @@ export const isOptionalObjectOrCallee = (node: NGNode): boolean => {
     !isParenthesized(node)
   );
 };
+
+export const isEmptyArray = (value: unknown): value is [] =>
+  Array.isArray(value) && value.length === 0;
+
+export const isNoneEmptyArray = <T extends readonly unknown[]>(
+  value: T | null | undefined,
+): value is T & readonly [T[number], ...T[number][]] =>
+  Array.isArray(value) && value.length > 0;

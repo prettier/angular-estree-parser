@@ -14,14 +14,14 @@ export class NodeTransformer extends Source {
 
   constructor({
     node,
-    text,
+    source,
     ancestors = [],
   }: {
     node: AST;
-    text: string;
+    source: Source | string;
     ancestors?: AST[];
   }) {
-    super(text);
+    super(source instanceof Source ? source : { text: source });
     this.node = node;
     this.ancestors = ancestors;
   }
@@ -48,7 +48,7 @@ export class NodeTransformer extends Source {
     return new NodeTransformer({
       node: child,
       ancestors: [this.node, ...this.ancestors],
-      text: this.text,
+      source: this,
     }).transform<T>();
   }
 
@@ -62,7 +62,7 @@ export class NodeTransformer extends Source {
     return this.create(properties, this.node) as T;
   }
 
-  static transform(node: AST, text: string) {
-    return new NodeTransformer({ node, text, ancestors: [] }).transform();
+  static transform(node: AST, source: Source | string) {
+    return new NodeTransformer({ node, source, ancestors: [] }).transform();
   }
 }

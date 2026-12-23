@@ -43,6 +43,7 @@ const ast = ngEstreeParser.parseBinding('a | b:c');
 - `parseBinding(input: string): AST` for `[target]="input"`
 - `parseInterpolationExpression(input: string): AST` for `{{input}}`
 - `parseTemplateBindings(input: string): AST` for `*directive="input"`
+- `parseDeferredBlockParameters(input: string): AST` for `@defer(input) {}`
 
 ## Development
 

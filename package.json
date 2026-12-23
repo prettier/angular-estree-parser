@@ -49,6 +49,7 @@
     "jest-snapshot-serializer-raw": "2.0.0",
     "lines-and-columns": "2.0.4",
     "npm-run-all2": "9.1.0",
+    "outdent": "0.8.0",
     "prettier": "3.10.3",
     "release-it": "21.3.0",
     "tsdown": "0.23.11",
