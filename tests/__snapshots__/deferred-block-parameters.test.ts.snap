@@ -8,7 +8,6 @@ hydrate on idle, viewport({threshold:0.5}) 1`] = `
   "hydrateTriggers": [
     {
       "end": 207,
-      "onOrWhen": "on",
       "range": [
         192,
         207,
@@ -17,10 +16,10 @@ hydrate on idle, viewport({threshold:0.5}) 1`] = `
       "start": 192,
       "timeout": null,
       "type": "NGIdleDeferredTrigger",
+      "whenOrOn": "on",
     },
     {
       "end": 234,
-      "onOrWhen": "on",
       "options": {
         "end": 250,
         "properties": [
@@ -75,23 +74,12 @@ hydrate on idle, viewport({threshold:0.5}) 1`] = `
       "reference": null,
       "start": 209,
       "type": "NGViewportDeferredTrigger",
+      "whenOrOn": "on",
     },
   ],
   "prefetchTriggers": [
     {
-      "end": 190,
-      "onOrWhen": "on",
-      "range": [
-        181,
-        190,
-      ],
-      "raw": "immediate",
-      "start": 181,
-      "type": "NGImmediateDeferredTrigger",
-    },
-    {
       "end": 179,
-      "onOrWhen": "on",
       "options": {
         "end": 178,
         "properties": [
@@ -146,6 +134,18 @@ hydrate on idle, viewport({threshold:0.5}) 1`] = `
       "reference": "chart",
       "start": 122,
       "type": "NGViewportDeferredTrigger",
+      "whenOrOn": "on",
+    },
+    {
+      "end": 190,
+      "range": [
+        181,
+        190,
+      ],
+      "raw": "immediate",
+      "start": 181,
+      "type": "NGImmediateDeferredTrigger",
+      "whenOrOn": "on",
     },
   ],
   "range": [
@@ -156,7 +156,6 @@ hydrate on idle, viewport({threshold:0.5}) 1`] = `
   "triggers": [
     {
       "end": 7,
-      "onOrWhen": "on",
       "range": [
         0,
         7,
@@ -165,22 +164,10 @@ hydrate on idle, viewport({threshold:0.5}) 1`] = `
       "start": 0,
       "timeout": null,
       "type": "NGIdleDeferredTrigger",
-    },
-    {
-      "delay": 500,
-      "end": 120,
-      "onOrWhen": "on",
-      "range": [
-        108,
-        120,
-      ],
-      "raw": "timer(500ms)",
-      "start": 108,
-      "type": "NGTimerDeferredTrigger",
+      "whenOrOn": "on",
     },
     {
       "end": 106,
-      "onOrWhen": "on",
       "options": {
         "end": 113,
         "properties": [
@@ -344,6 +331,19 @@ hydrate on idle, viewport({threshold:0.5}) 1`] = `
       "reference": "chart",
       "start": 9,
       "type": "NGViewportDeferredTrigger",
+      "whenOrOn": "on",
+    },
+    {
+      "delay": 500,
+      "end": 120,
+      "range": [
+        108,
+        120,
+      ],
+      "raw": "timer(500ms)",
+      "start": 108,
+      "type": "NGTimerDeferredTrigger",
+      "whenOrOn": "on",
     },
   ],
   "type": "NGDeferredBlockParameters",

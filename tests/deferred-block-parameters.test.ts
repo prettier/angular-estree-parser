@@ -43,7 +43,7 @@ test.skip('object location 2', () => {
   const suffix = '), timer(1s)';
   const objectExpression = (
     parseDeferredBlockParameters(`${prefix}${text}${suffix}`)
-      .triggers[2] as NGViewportDeferredTrigger
+      .triggers[1] as NGViewportDeferredTrigger
   ).options;
 
   console.log(objectExpression);
